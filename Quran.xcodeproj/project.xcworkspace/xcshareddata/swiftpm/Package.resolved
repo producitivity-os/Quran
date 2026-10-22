@@ -1,0 +1,15 @@
+{
+  "originHash" : "911a78940cd4e7bd98e2097241068d57b580efc8785da0cf573c28d55e46c394",
+  "pins" : [
+    {
+      "identity" : "quran-engine",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/quran-ws/quran-engine.git",
+      "state" : {
+        "revision" : "4b756a908c7d69ae93d3547692a3ea50e4e140de",
+        "version" : "0.6.0"
+      }
+    }
+  ],
+  "version" : 3
+}
