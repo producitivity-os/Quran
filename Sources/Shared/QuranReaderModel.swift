@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import ProductivityCloudKit
 import ProductivityRoutineKit
 import QvpKit
 
@@ -14,6 +13,7 @@ import UIKit
 @Observable
 final class QuranReaderModel {
     static let accent = 0x009051ff as UInt32
+    static let lightPaperColor: UInt32 = 0xfffdf7ff
 
     var pageNumber = 1
     var isLoadingPage = false
@@ -24,11 +24,24 @@ final class QuranReaderModel {
 
     var selection: ReaderSelection?
     var selectionText = ""
-    var revisionRange: QuranTextRange?
-    var rangeStart: QuranWordKey?
-    var rangeEnd: QuranWordKey?
-    var recordingPhase: RecordingPhase = .idle
+    var recordingPhase: RecordingPhase = .idle {
+        didSet {
+            if recordingPhase != .correction { correctionBrushTool = nil }
+            updateSelectionGestureAvailability()
+            #if os(iOS)
+            UIApplication.shared.isIdleTimerDisabled = shouldMaskWords
+            recordingActivity.update(phase: recordingPhase, elapsed: audio.recordingElapsed)
+            #endif
+        }
+    }
     var selectedSessionID: UUID?
+    var correctionBrushTool: CorrectionBrushTool? {
+        didSet {
+            if correctionBrushTool == nil { cancelCorrectionBrush() }
+            updateSelectionGestureAvailability()
+        }
+    }
+    var correctionAyahSelection: AyahReference?
 
     var showsLocator = false
     var showsSearch = false
@@ -36,14 +49,17 @@ final class QuranReaderModel {
     var showsAyahActions = false
     var showsHistory = false
     var showsCredits = false
+    var showsSettings = false
     var noteDraft = ""
     var showsNoteEditor = false
     var searchQuery = ""
     var searchResults: [QuranSearchResult] = []
     var isSearching = false
     var locatorTab = 0
-    var scrollCommand = 0
-    var cloudStatus = "Local only"
+    var pageTurnRequest = 0
+    private(set) var deviceSync: QuranDeviceSync?
+    private(set) var isStartingRecording = false
+    private(set) var isResolvingRecording = false
 
     private(set) var archive = QuranStudyArchive()
     private(set) var progressByPage: [Int: PageProgress] = [:]
@@ -53,17 +69,35 @@ final class QuranReaderModel {
 
     let pageController = QvpCanvasController()
     let audio = RecitationAudioService()
+    #if os(iOS)
+    private let recordingActivity = QuranRecordingActivity()
+    #endif
+    private var audioAvailabilityRevision = 0
 
     private var storage: QuranStorage?
     private var studyStore: QuranStudyStore?
     private var searchIndex: QuranSearchIndex?
     private var referenceAudio: ReferenceAudioProvider?
-    private var cloudSync: ProductivityCloudSyncEngine?
-    private var persistTask: Task<Void, Never>?
+    private var persistTask: Task<Bool, Never>?
     private var activeRecordingFilename: String?
-    private var activeCoverage: [QuranRangeAyah] = []
-    private var tapSelectionHandle = 0
+    private var activeStartingAyah: AyahReference?
+    private var activeStartingPage: Int?
+    private var committingRecordingID: UUID?
+    private var selectionHighlightHandles: [Int] = []
+    private var selectionAggregationBase: ReaderSelection?
+    private var selectionDragIsActive = false
+    #if os(iOS)
+    private var selectionDragAnchor: Int?
+    #endif
+    #if os(macOS)
+    private var selectionMouseUpMonitor: Any?
+    #endif
+    private var studyHighlightHandles: [Int] = []
     private var mistakeHighlightHandles: [Int] = []
+    private var mistakeStyleHandles: [Int] = []
+    private var brushPreviewStyleHandles: [Int] = []
+    private var activeBrushGlyphs: Set<QuranGlyphKey> = []
+    private var lastBrushPoint: CGPoint?
     private var pendingSelection: QuranSearchResult?
     private var routineRequest: RoutineActionRequest?
 
@@ -78,6 +112,18 @@ final class QuranReaderModel {
             storage = localStorage
             studyStore = QuranStudyStore(storage: localStorage)
             referenceAudio = ReferenceAudioProvider(storage: localStorage)
+            deviceSync = QuranDeviceSync(storage: localStorage)
+            #if os(iOS)
+            audio.onRecordingInterrupted = { [weak self] in self?.stopRecording() }
+            #endif
+
+            #if os(macOS)
+            selectionMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
+                self?.selectionDragIsActive = false
+                self?.selectionAggregationBase = nil
+                return event
+            }
+            #endif
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -87,6 +133,11 @@ final class QuranReaderModel {
     var bookmarks: [QuranBookmark] { archive.bookmarks.filter { $0.archivedAt == nil }.sorted { $0.createdAt > $1.createdAt } }
     var notes: [AyahNote] { archive.notes.filter { $0.archivedAt == nil }.sorted { $0.updatedAt > $1.updatedAt } }
     var sessions: [RecitationSession] { archive.sessions.filter { $0.archivedAt == nil }.sorted { $0.createdAt > $1.createdAt } }
+    var archiveForSync: QuranStudyArchive {
+        var snapshot = archive
+        if let committingRecordingID { snapshot.sessions.removeAll { $0.id == committingRecordingID } }
+        return snapshot
+    }
     var recentPositions: [RecentReadingPosition] { archive.recentPositions.sorted { $0.readAt > $1.readAt } }
 
     var selectedSession: RecitationSession? {
@@ -95,16 +146,43 @@ final class QuranReaderModel {
     }
 
     var selectedAyah: AyahReference? { selection?.range.start.ayahReference }
-    var effectiveRange: QuranTextRange? { revisionRange ?? selection?.range }
     var shouldMaskWords: Bool { recordingPhase == .recording || recordingPhase == .paused }
     var selectionHasMistake: Bool {
         guard let selected = selection, let session = selectedSession else { return false }
         return session.mistakeRanges.contains { $0.range.start <= selected.range.end && selected.range.start <= $0.range.end }
     }
 
-    var selectionLabel: String {
-        if let revisionRange { return revisionRange.citation }
-        return selection?.citation ?? "Select words or an ayah"
+    var selectedAyahs: [AyahReference] {
+        let values = selection?.wordKeys.map(\.ayahReference) ?? []
+        let unique = Array(Set(values)).sorted()
+        return unique.isEmpty ? selectedAyah.map { [$0] } ?? [] : unique
+    }
+
+    var correctionAyahs: [AyahReference] { selectedSession?.ayahs.sorted() ?? [] }
+    var ayahBoundaries: [AyahAudioBoundary] { selectedSession?.resolvedAyahBoundaries.sorted { $0.startTime < $1.startTime } ?? [] }
+    var waveformPeaks: [Double] {
+        let stored = selectedSession?.resolvedWaveformPeaks ?? []
+        return stored.isEmpty ? audio.playbackWaveform : stored
+    }
+    var currentPlaybackAyah: AyahReference? {
+        ayahBoundaries.last(where: { $0.startTime <= audio.playbackTime + 0.001 })?.ayah
+            ?? correctionAyahs.first
+    }
+    var displayedCorrectionAyah: AyahReference? {
+        audio.isPlaying ? currentPlaybackAyah : (correctionAyahSelection ?? currentPlaybackAyah)
+    }
+    var nextReviewAyah: AyahReference? {
+        guard recordingPhase == .correction, let session = selectedSession else { return nil }
+        if session.startingAyah != nil {
+            guard let last = ayahBoundaries.last else { return session.startingAyah }
+            return ayah(after: last.ayah)
+        }
+        return correctionAyahs.dropFirst(ayahBoundaries.count).first
+    }
+    var canCompleteCorrection: Bool {
+        guard recordingPhase == .correction, let session = selectedSession,
+              hasRecordingAudio(session), !ayahBoundaries.isEmpty else { return false }
+        return session.startingAyah != nil || ayahBoundaries.map(\.ayah) == session.ayahs.sorted()
     }
 
     var currentAyah: AyahReference? {
@@ -128,8 +206,33 @@ final class QuranReaderModel {
 
     var creditsText: String { source?.creditsText() ?? "" }
 
-    var paperColor: UInt32 { isDarkMode ? 0x111412ff : 0xfffdf7ff }
+    var paperColor: UInt32 { isDarkMode ? 0x111412ff : Self.lightPaperColor }
     var inkColor: UInt32 { isDarkMode ? 0xf4f1e8ff : 0x171713ff }
+
+    func selectionHasMarker(_ kind: AyahMarkerKind) -> Bool {
+        let ayahs = selectedAyahs
+        return !ayahs.isEmpty && ayahs.allSatisfy { ayah in
+            archive.ayahMarkers.contains { $0.ayah == ayah && $0.kind == kind && $0.archivedAt == nil }
+        }
+    }
+
+    func toggleMarker(_ kind: AyahMarkerKind) {
+        let ayahs = selectedAyahs
+        guard !ayahs.isEmpty else { return }
+        let removing = selectionHasMarker(kind)
+        let now = Date.now
+        for ayah in ayahs {
+            if let index = archive.ayahMarkers.firstIndex(where: { $0.ayah == ayah && $0.kind == kind }) {
+                guard (archive.ayahMarkers[index].archivedAt == nil) == removing else { continue }
+                archive.ayahMarkers[index].updatedAt = now
+                archive.ayahMarkers[index].archivedAt = removing ? now : nil
+            } else if !removing {
+                archive.ayahMarkers.append(AyahMarker(ayah: ayah, kind: kind))
+            }
+        }
+        rebuildStudyHighlights()
+        schedulePersistAndSync()
+    }
 
     func prepare() async {
         guard !isPrepared, let source else { return }
@@ -137,24 +240,26 @@ final class QuranReaderModel {
             try source.validateBundle()
             if let studyStore {
                 archive = try await studyStore.load()
+                archive.version = 4
             }
+            #if os(iOS)
+            if archive.pendingRecording != nil { recordingPhase = .awaitingSave }
+            #endif
             pageNumber = min(max(archive.readingPage, 1), 604)
             refreshProgress()
-            await loadPage()
+            await loadPage(recordPosition: false)
             isPrepared = true
+            deviceSync?.start(model: self)
+            #if os(iOS)
+            await recordingActivity.clearPreviousActivities()
+            #endif
             await QuranRoutineProvider.publish(using: self)
-            if studyStore != nil {
-                makeCloudSyncIfAvailable()
-                Task { [weak self] in
-                    await self?.syncCloud()
-                }
-            }
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    func loadPage() async {
+    func loadPage(recordPosition: Bool = true) async {
         guard let source else { return }
         pageNumber = min(max(pageNumber, 1), 604)
         isLoadingPage = true
@@ -166,32 +271,88 @@ final class QuranReaderModel {
             }
         }
         do {
-            let page = try QvpPage(bytes: source.pageData(requested))
-            _ = page.attachWords(try source.wordsData(requested))
+            let page = try readPage(requested, from: source)
             guard requested == pageNumber else { return }
             currentPage = page
-            tapSelectionHandle = 0
+            selectionHighlightHandles = []
+            studyHighlightHandles = []
             mistakeHighlightHandles = []
+            mistakeStyleHandles = []
+            brushPreviewStyleHandles = []
+            activeBrushGlyphs = []
+            lastBrushPoint = nil
+            selection = nil
+            selectionText = ""
+            selectionAggregationBase = nil
+            selectionDragIsActive = false
+            #if os(iOS)
+            selectionDragAnchor = nil
+            #endif
             configure(page)
             pageController.page = page
-            applyMaskIfNeeded()
+            rebuildStudyHighlights()
             rebuildMistakeHighlights()
             if let pendingSelection, pendingSelection.page == requested {
                 self.pendingSelection = nil
                 selectAyah(pendingSelection.ayah, on: page, presentActions: false)
             }
-            recordReadingPosition()
+            if recordPosition && recordingPhase != .correction && recordingPhase != .completed {
+                recordReadingPosition()
+            }
         } catch {
             guard requested == pageNumber else { return }
+            currentPage = nil
+            pageController.page = nil
+            selection = nil
+            selectionText = ""
             pageLoadError = error.localizedDescription
         }
     }
 
+    private func readPage(_ number: Int, from source: QuranPageSource) throws -> QvpPage {
+        let page = try QvpPage(bytes: source.pageData(number))
+        _ = page.attachWords(try source.wordsData(number))
+        return page
+    }
+
+    #if os(iOS)
+    func pagePreview(_ number: Int) -> QvpCanvasController? {
+        guard let source, let page = try? readPage(number, from: source) else { return nil }
+        let controller = QvpCanvasController()
+        configureCanvas(controller)
+        applyTheme(to: page)
+        controller.paperColor = paperColor
+        controller.selectionEnabled = false
+        controller.page = page
+        return controller
+    }
+    #endif
+
     func movePage(by offset: Int) async {
-        let next = min(max(pageNumber + offset, 1), 604)
+        await movePage(to: pageNumber + offset)
+    }
+
+    func movePage(to page: Int) async {
+        let next = min(max(page, 1), 604)
         guard next != pageNumber else { return }
         pageNumber = next
         await loadPage()
+    }
+
+    func requestPageMove(by offset: Int) {
+        guard offset != 0 else { return }
+        let next = min(max(pageNumber + offset, 1), 604)
+        guard next != pageNumber else { return }
+        pageTurnRequest += offset > 0 ? 1 : -1
+    }
+
+    func moveSurah(by offset: Int) async {
+        guard offset != 0, !surahs.isEmpty else { return }
+        let currentNumber = currentPage?.words.first?.surah ?? currentAyah?.surah ?? 1
+        let currentIndex = surahs.firstIndex(where: { $0.number == currentNumber }) ?? 0
+        let targetIndex = min(max(currentIndex + offset, 0), surahs.count - 1)
+        guard targetIndex != currentIndex else { return }
+        await go(toSurah: surahs[targetIndex])
     }
 
     func go(to page: Int, ayah: AyahReference? = nil) async {
@@ -212,36 +373,24 @@ final class QuranReaderModel {
         isDarkMode = dark
         if let page = currentPage {
             applyTheme(to: page)
+            pageController.paperColor = paperColor
             pageController.invalidate()
         }
     }
 
-    func setRangeStart() {
-        guard let value = selection?.range.start else { return }
-        rangeStart = value
-        rangeEnd = nil
-        revisionRange = nil
-    }
-
-    func setRangeEnd() {
-        guard let start = rangeStart, let end = selection?.range.end else { return }
-        rangeEnd = end
-        revisionRange = QuranTextRange(start: start, end: end)
-    }
-
-    func useSelectionAsRevisionRange() {
-        guard let selected = selection else { return }
-        rangeStart = selected.range.start
-        rangeEnd = selected.range.end
-        revisionRange = selected.range
-    }
-
     func clearSelection() {
         pageController.clearSelection()
-        if tapSelectionHandle != 0, let page = currentPage { page.removeHighlight(tapSelectionHandle) }
-        tapSelectionHandle = 0
+        if let page = currentPage {
+            for handle in selectionHighlightHandles { page.removeHighlight(handle) }
+        }
+        selectionHighlightHandles = []
         selection = nil
         selectionText = ""
+        selectionAggregationBase = nil
+        selectionDragIsActive = false
+        #if os(iOS)
+        selectionDragAnchor = nil
+        #endif
         pageController.invalidate()
     }
 
@@ -274,73 +423,270 @@ final class QuranReaderModel {
     }
 
     func startRecording() async {
-        guard recordingPhase == .idle || recordingPhase == .completed else { return }
-        guard let range = effectiveRange, let storage, let searchIndex else {
-            errorMessage = "Select the words or ayahs you want to revise first."
+        #if os(iOS)
+        guard recordingPhase == .idle, !isStartingRecording, let storage else { return }
+        guard let start = selectedAyah else {
+            errorMessage = "Tap the ayah you want to start with."
             return
         }
-        do {
-            activeCoverage = try await searchIndex.ayahs(in: range)
-        } catch {
-            errorMessage = error.localizedDescription
-            return
-        }
+        isStartingRecording = true
+        defer { isStartingRecording = false }
+        let startingPage = pageNumber
         let filename = "recitation-\(UUID().uuidString).m4a"
-        guard await audio.beginRecording(at: storage.recordingURL(filename: filename)) else {
-            errorMessage = audio.lastError
+        let url = storage.recordingURL(filename: filename)
+        guard await audio.beginRecording(at: url) else {
+            try? FileManager.default.removeItem(at: url)
+            errorMessage = audio.lastError ?? "Recording could not start."
             return
         }
+        activeStartingAyah = start
+        activeStartingPage = startingPage
         activeRecordingFilename = filename
         selectedSessionID = nil
         recordingPhase = .recording
-        applyMaskIfNeeded()
+        clearSelection()
+        #endif
     }
 
     func toggleRecordingPause() {
         if recordingPhase == .recording {
             audio.pauseRecording()
-            recordingPhase = .paused
+            if audio.isPaused { recordingPhase = .paused }
         } else if recordingPhase == .paused {
             audio.resumeRecording()
-            recordingPhase = .recording
+            if audio.isRecording { recordingPhase = .recording }
         }
     }
 
     func stopRecording() {
-        guard recordingPhase == .recording || recordingPhase == .paused,
-              let filename = activeRecordingFilename,
-              let range = effectiveRange else { return }
+        guard shouldMaskWords, let filename = activeRecordingFilename,
+              let start = activeStartingAyah, let page = activeStartingPage else { return }
+        #if os(iOS)
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Save Quran recording draft") {
+            if backgroundTask != .invalid {
+                UIApplication.shared.endBackgroundTask(backgroundTask)
+                backgroundTask = .invalid
+            }
+        }
+        #endif
         let duration = audio.stopRecording()
-        recordingPhase = .correction
-        currentPage?.unmask()
-        pageController.invalidate()
-
-        let session = RecitationSession(
-            range: range,
-            rangeLabel: range.citation,
-            ayahs: Array(Set(activeCoverage.map(\.reference))).sorted(),
-            pageNumbers: Array(Set(activeCoverage.map(\.page))).sorted(),
+        archive.pendingRecording = RecitationSession(
+            range: nil,
+            startingAyah: start,
+            rangeLabel: "From \(start.description)",
+            ayahs: [start],
+            pageNumbers: [page],
             audioFilename: filename,
             originDeviceName: Self.deviceName,
-            duration: duration
+            duration: duration,
+            ayahBoundaries: [AyahAudioBoundary(ayah: start, startTime: 0)]
         )
-        archive.sessions.insert(session, at: 0)
-        selectedSessionID = session.id
         activeRecordingFilename = nil
-        schedulePersistAndSync()
+        activeStartingAyah = nil
+        activeStartingPage = nil
+        recordingPhase = .awaitingSave
+        let persisted = schedulePersistAndSync(shouldSync: false)
+        #if os(iOS)
+        Task {
+            _ = await persisted?.value
+            if backgroundTask != .invalid {
+                UIApplication.shared.endBackgroundTask(backgroundTask)
+                backgroundTask = .invalid
+            }
+        }
+        #endif
+    }
+
+    func finishRecording(save: Bool) async {
+        guard recordingPhase == .awaitingSave, !isResolvingRecording,
+              var draft = archive.pendingRecording else { return }
+        if save && (draft.duration <= 0 || !hasRecordingAudio(draft)) {
+            errorMessage = "This recording has no audio to save."
+            return
+        }
+        if !save, let filename = draft.audioFilename, let url = storage?.syncRecordingURL(filename: filename),
+           FileManager.default.fileExists(atPath: url.path) {
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+        isResolvingRecording = true
+        defer {
+            isResolvingRecording = false
+            committingRecordingID = nil
+        }
+        archive.pendingRecording = nil
+        if save {
+            committingRecordingID = draft.id
+            draft.updatedAt = .now
+            archive.sessions.insert(draft, at: 0)
+        }
+        guard let persisted = schedulePersistAndSync(shouldSync: false),
+              await persisted.value else {
+            archive.sessions.removeAll { $0.id == draft.id }
+            archive.pendingRecording = draft
+            return
+        }
+        recordingPhase = .idle
+        committingRecordingID = nil
+        if let request = routineRequest {
+            routineRequest = nil
+            await RoutineActionClient.shared.update(
+                request, state: save ? .completed : .cancelled,
+                message: save ? "Recitation saved for Mac review" : "Recitation discarded"
+            )
+        }
+        if save {
+            await QuranRoutineProvider.publish(using: self)
+            await deviceSync?.synchronize()
+        }
+    }
+
+    func hasRecordingAudio(_ session: RecitationSession) -> Bool {
+        _ = audioAvailabilityRevision
+        guard let storage, let filename = session.audioFilename,
+              let url = storage.syncRecordingURL(filename: filename) else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
     }
 
     func togglePlayback(session: RecitationSession? = nil) {
+        #if os(macOS)
         guard let storage else { return }
         let value = session ?? selectedSession
         guard let value else { return }
         selectedSessionID = value.id
-        guard let filename = value.audioFilename,
-              FileManager.default.fileExists(atPath: storage.recordingURL(filename: filename).path) else {
-            errorMessage = "Audio remains on \(value.originDeviceName)."
+        guard hasRecordingAudio(value), let filename = value.audioFilename else {
+            errorMessage = "Sync with \(value.originDeviceName) to download this recording."
             return
         }
         audio.togglePlayback(url: storage.recordingURL(filename: filename))
+        #endif
+    }
+
+    func prepareSelectedSessionAudio() async {
+        guard let storage, let session = selectedSession, let filename = session.audioFilename else { return }
+        let url = storage.recordingURL(filename: filename)
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        await audio.preparePlayback(url: url, cachedWaveform: session.resolvedWaveformPeaks)
+        guard selectedSessionID == session.id, audio.playbackURL == url, !audio.playbackWaveform.isEmpty,
+              let index = archive.sessions.firstIndex(where: { $0.id == session.id }),
+              archive.sessions[index].resolvedWaveformPeaks.isEmpty else { return }
+        archive.sessions[index].waveformPeaks = audio.playbackWaveform
+        archive.sessions[index].updatedAt = .now
+        schedulePersistAndSync()
+    }
+
+    func seekPlayback(to time: TimeInterval) {
+        audio.seek(to: time)
+        correctionAyahSelection = currentPlaybackAyah
+    }
+
+    func selectCorrectionAyah(_ ayah: AyahReference) {
+        guard correctionAyahs.contains(ayah) else { return }
+        correctionAyahSelection = ayah
+        if let boundary = ayahBoundaries.first(where: { $0.ayah == ayah }) {
+            audio.seek(to: boundary.startTime)
+        }
+        showReviewAyah(ayah)
+    }
+
+    func moveCorrectionAyah(by offset: Int) {
+        guard !correctionAyahs.isEmpty else { return }
+        let current = displayedCorrectionAyah ?? correctionAyahs[0]
+        let index = correctionAyahs.firstIndex(of: current) ?? 0
+        selectCorrectionAyah(correctionAyahs[min(max(index + offset, 0), correctionAyahs.count - 1)])
+    }
+
+    func toggleCorrectionBrush(_ tool: CorrectionBrushTool) {
+        correctionBrushTool = correctionBrushTool == tool ? nil : tool
+    }
+
+    func addAyahStartMarker() {
+        guard recordingPhase == .correction, let sessionID = selectedSessionID,
+              let nextAyah = nextReviewAyah, let session = selectedSession, hasRecordingAudio(session),
+              let filename = session.audioFilename, audio.playbackURL == storage?.recordingURL(filename: filename),
+              let index = archive.sessions.firstIndex(where: { $0.id == sessionID }) else { return }
+        var boundaries = ayahBoundaries
+        let timestamp = boundaries.isEmpty ? 0 : audio.playbackTime
+        guard timestamp >= (boundaries.last.map { $0.startTime + 0.01 } ?? 0),
+              timestamp <= session.duration - 0.01 else {
+            errorMessage = "Move playback past the previous ayah before marking the next one."
+            return
+        }
+        boundaries.append(AyahAudioBoundary(ayah: nextAyah, startTime: timestamp))
+        storeBoundaries(boundaries, sessionIndex: index)
+        correctionAyahSelection = nextAyah
+        showReviewAyah(nextAyah)
+    }
+
+    func removeLastAyahStartMarker() {
+        guard recordingPhase == .correction, ayahBoundaries.count > 1, let sessionID = selectedSessionID,
+              let index = archive.sessions.firstIndex(where: { $0.id == sessionID }) else { return }
+        let boundaries = Array(ayahBoundaries.dropLast())
+        storeBoundaries(boundaries, sessionIndex: index)
+        correctionAyahSelection = boundaries.last?.ayah
+    }
+
+    private func storeBoundaries(_ boundaries: [AyahAudioBoundary], sessionIndex index: Int) {
+        archive.sessions[index].ayahBoundaries = boundaries
+        if archive.sessions[index].startingAyah != nil {
+            let ayahs = boundaries.map(\.ayah)
+            archive.sessions[index].ayahs = ayahs
+            archive.sessions[index].pageNumbers = Array(Set(ayahs.compactMap {
+                atlas?.pageOf($0.surah, $0.ayah)
+            })).sorted()
+        }
+        archive.sessions[index].updatedAt = .now
+        schedulePersistAndSync()
+    }
+
+    private func ayah(after reference: AyahReference) -> AyahReference? {
+        guard let chapter = atlas?.surah(reference.surah) else { return nil }
+        if reference.ayah < chapter.ayahCount {
+            return AyahReference(surah: reference.surah, ayah: reference.ayah + 1)
+        }
+        guard let next = atlas?.surah(reference.surah + 1) else { return nil }
+        return AyahReference(surah: next.number, ayah: 1)
+    }
+
+    private func showReviewAyah(_ ayah: AyahReference) {
+        guard let page = atlas?.pageOf(ayah.surah, ayah.ayah) else { return }
+        if page == pageNumber, let currentPage {
+            let words = currentPage.targetWords(.ayah(ayah.surah, ayah.ayah))
+            selectWords(words, on: currentPage, presentActions: false, aggregate: false)
+        } else {
+            Task { await go(to: page, ayah: ayah) }
+        }
+    }
+
+    func beginAyahBoundaryEdit(_ ayah: AyahReference) {
+        audio.pausePlayback()
+        correctionAyahSelection = ayah
+    }
+
+    func moveAyahBoundary(_ ayah: AyahReference, to proposedTime: TimeInterval) {
+        guard recordingPhase == .correction, let sessionID = selectedSessionID,
+              let sessionIndex = archive.sessions.firstIndex(where: { $0.id == sessionID }) else { return }
+        var boundaries = archive.sessions[sessionIndex].resolvedAyahBoundaries.sorted { $0.startTime < $1.startTime }
+        guard let boundaryIndex = boundaries.firstIndex(where: { $0.ayah == ayah }), boundaryIndex > 0 else { return }
+        let lower = boundaries[boundaryIndex - 1].startTime + 0.01
+        let upper = boundaryIndex + 1 < boundaries.count
+            ? boundaries[boundaryIndex + 1].startTime - 0.01
+            : archive.sessions[sessionIndex].duration - 0.01
+        guard upper >= lower else { return }
+        let value = min(max(proposedTime, lower), upper)
+        boundaries[boundaryIndex].startTime = value
+        archive.sessions[sessionIndex].ayahBoundaries = boundaries
+        archive.sessions[sessionIndex].updatedAt = .now
+        audio.seek(to: value)
+    }
+
+    func finishAyahBoundaryEdit() {
+        schedulePersistAndSync()
     }
 
     func listenToReference() async {
@@ -377,20 +723,75 @@ final class QuranReaderModel {
         schedulePersistAndSync()
     }
 
+    func updateCorrectionBrush(at point: CGPoint) {
+        guard recordingPhase == .correction, currentPage != nil else { return }
+        if lastBrushPoint == nil {
+            activeBrushGlyphs = []
+            removeBrushPreviewStyles()
+        }
+        let start = lastBrushPoint ?? point
+        let distance = hypot(point.x - start.x, point.y - start.y)
+        let steps = max(1, Int(ceil(distance / 3)))
+        for step in 0...steps {
+            let fraction = CGFloat(step) / CGFloat(steps)
+            collectBrushGlyph(at: CGPoint(
+                x: start.x + (point.x - start.x) * fraction,
+                y: start.y + (point.y - start.y) * fraction
+            ))
+        }
+        lastBrushPoint = point
+        pageController.invalidate()
+    }
+
+    func endCorrectionBrush() {
+        guard recordingPhase == .correction, !activeBrushGlyphs.isEmpty,
+              let correctionBrushTool,
+              let sessionID = selectedSessionID,
+              let index = archive.sessions.firstIndex(where: { $0.id == sessionID }) else {
+            cancelCorrectionBrush()
+            return
+        }
+        let glyphs = activeBrushGlyphs.sorted()
+        if correctionBrushTool == .mark {
+            guard let first = glyphs.first?.word, let last = glyphs.last?.word else {
+                cancelCorrectionBrush()
+                return
+            }
+            archive.sessions[index].mistakeRanges.append(QuranMistakeRange(
+                range: QuranTextRange(start: first, end: last),
+                glyphs: glyphs
+            ))
+        } else {
+            erase(glyphs: Set(glyphs), fromSessionAt: index)
+        }
+        archive.sessions[index].updatedAt = .now
+        cancelCorrectionBrush(rebuild: true)
+        schedulePersistAndSync()
+    }
+
+    func cancelCorrectionBrush() {
+        cancelCorrectionBrush(rebuild: true)
+    }
+
     func completeCorrection() {
         guard recordingPhase == .correction, let id = selectedSessionID,
               let index = archive.sessions.firstIndex(where: { $0.id == id }) else { return }
+        guard canCompleteCorrection else {
+            errorMessage = "Mark the start of every ayah before completing correction."
+            return
+        }
         let completedAt = Date.now
         archive.sessions[index].completedAt = completedAt
         archive.sessions[index].updatedAt = completedAt
         let mistakes = archive.sessions[index].mistakeRanges
-        for value in activeCoverage {
-            let count = mistakes.filter { Self.range($0.range, touches: value.reference) }.count
+        for ayah in archive.sessions[index].ayahs {
+            guard let page = atlas?.pageOf(ayah.surah, ayah.ayah) else { continue }
+            let count = mistakes.filter { Self.range($0.range, touches: ayah) }.count
             archive.assessments.append(AyahAssessment(
                 id: UUID(),
                 sessionID: id,
-                ayah: value.reference,
-                page: value.page,
+                ayah: ayah,
+                page: page,
                 mistakeCount: count,
                 assessedAt: completedAt,
                 updatedAt: completedAt
@@ -399,28 +800,21 @@ final class QuranReaderModel {
         recordingPhase = .completed
         refreshProgress()
         schedulePersistAndSync()
-        let request = routineRequest
-        routineRequest = nil
         Task { [weak self] in
-            if let request {
-                await RoutineActionClient.shared.update(request, state: .completed, message: "Quran revision completed")
-            }
             if let self { await QuranRoutineProvider.publish(using: self) }
         }
     }
 
     func resetRecitation() {
-        if audio.isCapturing { _ = audio.stopRecording() }
+        guard !shouldMaskWords && recordingPhase != .awaitingSave else { return }
         audio.resetPlayback()
+        cancelCorrectionBrush(rebuild: false)
         currentPage?.unmask()
         recordingPhase = .idle
         selectedSessionID = nil
-        activeRecordingFilename = nil
-        activeCoverage = []
-        revisionRange = nil
-        rangeStart = nil
-        rangeEnd = nil
+        correctionAyahSelection = nil
         clearSelection()
+        rebuildMistakeHighlights()
         if let request = routineRequest {
             routineRequest = nil
             Task {
@@ -430,6 +824,7 @@ final class QuranReaderModel {
     }
 
     func handleRoutineInvocation(_ url: URL) async {
+        if url.host == "recording" { return }
         do {
             await handleRoutineAction(try await RoutineActionClient.shared.request(from: url))
         } catch {
@@ -440,22 +835,22 @@ final class QuranReaderModel {
     func handleRoutineAction(_ request: RoutineActionRequest) async {
         guard request.providerID == QuranRoutineProvider.providerID, request.actionID == "recite-today" else { return }
         if !isPrepared { await prepare() }
+        #if os(macOS)
+        showsHistory = true
+        await RoutineActionClient.shared.update(request, state: .cancelled, message: "Record on your iPhone, then review the synced recitation here")
+        #else
+        guard recordingPhase == .idle, !isStartingRecording else {
+            await RoutineActionClient.shared.update(request, state: .failed, message: "Finish the active recitation first")
+            return
+        }
         do {
-            let configuredStart = request.configuration["rangeStart"].flatMap(QuranWordKey.init)
-            let configuredEnd = request.configuration["rangeEnd"].flatMap(QuranWordKey.init)
-            let target = try (configuredStart.flatMap { start in configuredEnd.map { QuranTextRange(start: start, end: $0) } }
-                .map { ($0, Int(request.configuration["page"] ?? "")) }
-                ?? { let value = try routineRevisionTarget(); return (value.range, Optional(value.page)) }())
-            let range = target.0
-
-            if recordingPhase != .idle && recordingPhase != .completed { resetRecitation() }
-            revisionRange = range
-            rangeStart = range.start
-            rangeEnd = range.end
+            let target = try routineRevisionTarget()
+            let start = request.configuration["rangeStart"].flatMap(QuranWordKey.init)?.ayahReference
+                ?? target.range.start.ayahReference
+            let page = Int(request.configuration["page"] ?? "") ?? atlas?.pageOf(start.surah, start.ayah) ?? target.page
             routineRequest = request
             await RoutineActionClient.shared.update(request, state: .running, message: "Opening today's Quran revision")
-            let page = target.1 ?? atlas?.pageOf(range.start.surah, range.start.ayah) ?? pageNumber
-            await go(to: page, ayah: range.start.ayahReference)
+            await go(to: page, ayah: start)
             await startRecording()
             if recordingPhase != .recording {
                 routineRequest = nil
@@ -464,6 +859,7 @@ final class QuranReaderModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+        #endif
     }
 
     #if os(macOS)
@@ -501,21 +897,25 @@ final class QuranReaderModel {
     }
 
     func chooseSession(_ session: RecitationSession) async {
+        #if os(macOS)
+        guard hasRecordingAudio(session) else { return }
+        audio.resetPlayback()
         selectedSessionID = session.id
         recordingPhase = session.completedAt == nil ? .correction : .completed
-        if let range = session.range {
-            revisionRange = range
-            activeCoverage = (try? await searchIndex?.ayahs(in: range)) ?? []
-        } else {
-            activeCoverage = session.ayahs.map { reference in
-                QuranRangeAyah(
-                    reference: reference,
-                    page: atlas?.pageOf(reference.surah, reference.ayah) ?? session.pageNumbers.first ?? 1
-                )
-            }
+        if session.completedAt == nil, session.resolvedAyahBoundaries.isEmpty,
+           let index = archive.sessions.firstIndex(where: { $0.id == session.id }),
+           let first = session.ayahs.sorted().first {
+            archive.sessions[index].ayahBoundaries = [AyahAudioBoundary(ayah: first, startTime: 0)]
+            archive.sessions[index].updatedAt = .now
+            schedulePersistAndSync()
         }
-        if let page = session.pageNumbers.first { await go(to: page, ayah: session.ayahs.first) }
+        correctionAyahSelection = session.ayahs.sorted().first
+        if let page = session.pageNumbers.first {
+            await go(to: page, ayah: session.startingAyah ?? session.ayahs.first)
+        }
         rebuildMistakeHighlights()
+        await prepareSelectedSessionAudio()
+        #endif
     }
 
     func toggleBookmark() {
@@ -590,32 +990,33 @@ final class QuranReaderModel {
         )
     }
 
-    func syncCloud() async {
-        guard let cloudSync, let studyStore else {
-            cloudStatus = "Local only"
-            return
+    func applySyncedStudy(_ snapshot: QuranSyncSnapshot) async {
+        guard snapshot.merge(into: &archive) else { return }
+        refreshProgress()
+        rebuildStudyHighlights()
+        rebuildMistakeHighlights()
+        if let persisted = schedulePersistAndSync(shouldSync: false) {
+            _ = await persisted.value
         }
-        do {
-            cloudStatus = "Syncing"
-            await cloudSync.queue(try await studyStore.cloudRecords(from: archive))
-            try await cloudSync.synchronize()
-            archive = try await studyStore.load()
+    }
+
+    func syncedRecordingArrived(_ session: RecitationSession) async {
+        if !archive.sessions.contains(where: { $0.id == session.id }) {
+            archive.sessions.append(session)
             refreshProgress()
-            cloudStatus = "Up to date"
-        } catch {
-            cloudStatus = "Local only"
+            schedulePersistAndSync(shouldSync: false)
         }
+        audioAvailabilityRevision &+= 1
     }
 
     private func configure(_ page: QvpPage) {
         applyTheme(to: page)
-        pageController.hostScrolls = true
-        pageController.zoomEnabled = false
-        pageController.padSide = 8
-        pageController.padTop = 10
-        pageController.padBottom = 10
-        pageController.selectionEnabled = true
-        pageController.selectionBand = QvpColor.withAlpha(Self.accent, 0.24)
+        pageController.paperColor = paperColor
+        configureCanvas(pageController)
+        updateSelectionGestureAvailability()
+        // The model paints the single canonical selection. Keeping the engine's temporary
+        // drag band transparent prevents tap and drag selections from stacking visually.
+        pageController.selectionBand = 0x00000000
         pageController.onWordTap = { [weak self, weak page] word, _ in
             guard let self, let page else { return }
             self.selectAyah(AyahReference(surah: word.surah, ayah: word.ayah), on: page, presentActions: false)
@@ -626,7 +1027,7 @@ final class QuranReaderModel {
         }
         pageController.onSelectionChanged = { [weak self, weak page] words in
             guard let self, let page, !words.isEmpty else { return }
-            self.updateSelection(words, on: page)
+            self.replaceOrAggregateSelection(words, on: page)
         }
         pageController.onDoubleTap = { [weak self, weak page] hit in
             guard let self, let page, let hit, hit.word >= 0 else { return }
@@ -636,13 +1037,12 @@ final class QuranReaderModel {
         pageController.onEmptyTap = { [weak self] in self?.clearSelection() }
     }
 
-    func selectAyahImmediately(at location: CGPoint) {
-        guard let page = currentPage,
-              let hit = page.hitTestView(Float(location.x), Float(location.y)),
-              hit.word >= 0,
-              page.words.indices.contains(hit.word) else { return }
-        let word = page.words[hit.word]
-        selectAyah(AyahReference(surah: word.surah, ayah: word.ayah), on: page, presentActions: false)
+    private func configureCanvas(_ controller: QvpCanvasController) {
+        controller.hostScrolls = true
+        controller.zoomEnabled = false
+        controller.padSide = 8
+        controller.padTop = 10
+        controller.padBottom = 10
     }
 
     private func applyTheme(to page: QvpPage) {
@@ -658,25 +1058,161 @@ final class QuranReaderModel {
             headers: inkColor,
             transitionMs: 0
         ))
-        pageController.paperColor = paperColor
     }
+
+    private func updateSelectionGestureAvailability() {
+        #if os(iOS)
+        // The engine's SwiftUI long-press + sequenced-drag gesture never fails on movement
+        // and would compete with the page curl pan. The iOS page host installs a UIKit
+        // long-press and drives selection through the model instead; keep the SwiftUI
+        // gesture detached.
+        pageController.selectionEnabled = false
+        #else
+        pageController.selectionEnabled = !shouldMaskWords && (recordingPhase != .correction || correctionBrushTool == nil)
+        #endif
+    }
+
+    #if os(iOS)
+    var isSelectionGestureEnabled: Bool {
+        !shouldMaskWords && (recordingPhase != .correction || correctionBrushTool == nil)
+    }
+
+    func canBeginSelection(atViewPoint point: CGPoint) -> Bool {
+        guard isSelectionGestureEnabled, let page = currentPage,
+              let hit = hitTestViewPoint(point, options: pageController.hitOptions),
+              hit.word >= 0, page.words.indices.contains(hit.word) else { return false }
+        return true
+    }
+
+    func beginSelection(atViewPoint point: CGPoint) -> Bool {
+        guard isSelectionGestureEnabled, let page = currentPage,
+              let hit = hitTestViewPoint(point, options: pageController.hitOptions),
+              hit.word >= 0, page.words.indices.contains(hit.word) else { return false }
+        selectionDragAnchor = hit.word
+        applyDraggedSelection(anchor: hit.word, focus: hit.word, on: page)
+        return true
+    }
+
+    func updateSelectionDrag(atViewPoint point: CGPoint) {
+        guard let anchor = selectionDragAnchor, let page = currentPage,
+              let hit = hitTestViewPoint(point, options: QvpHitOptions()),
+              hit.word >= 0, page.words.indices.contains(hit.word) else { return }
+        applyDraggedSelection(anchor: anchor, focus: hit.word, on: page)
+    }
+
+    func endSelectionDrag() {
+        selectionDragAnchor = nil
+    }
+
+    private func hitTestViewPoint(_ point: CGPoint, options: QvpHitOptions) -> QvpHit? {
+        guard let page = currentPage else { return nil }
+        let scale = pageController.viewScale
+        let x = (point.x - pageController.viewOx) / scale
+        let y = (point.y - pageController.viewOy) / scale
+        return page.hitTestView(Float(x), Float(y), options)
+    }
+
+    private func applyDraggedSelection(anchor: Int, focus: Int, on page: QvpPage) {
+        page.select(anchor, focus)
+        let indices = page.selection()
+        guard !indices.isEmpty else { return }
+        selectionAggregationBase = nil
+        selectionDragIsActive = false
+        paintSelection(indices, on: page)
+        updateSelection(indices, on: page)
+        pageController.invalidate()
+    }
+    #endif
 
     private func selectAyah(_ ayah: AyahReference, on page: QvpPage, presentActions: Bool) {
         let indices = page.targetWords(Target.ayah(ayah.surah, ayah.ayah))
         selectWords(indices, on: page, presentActions: presentActions)
     }
 
-    private func selectWords(_ indices: [Int], on page: QvpPage, presentActions: Bool) {
-        guard let first = indices.min(), let last = indices.max() else { return }
+    private func selectWords(_ indices: [Int], on page: QvpPage, presentActions: Bool, aggregate: Bool? = nil) {
+        let aggregate = aggregate ?? shouldAggregateSelection
+        selectionAggregationBase = nil
+        selectionDragIsActive = false
+        let selectedIndices = combinedSelectionIndices(
+            with: indices,
+            on: page,
+            base: aggregate ? selection : nil
+        )
+        guard let first = selectedIndices.min(), let last = selectedIndices.max() else { return }
+        pageController.clearSelection()
         page.select(first, last)
-        if tapSelectionHandle != 0 {
-            _ = page.moveHighlight(tapSelectionHandle, Target.words(indices))
-        } else {
-            tapSelectionHandle = page.highlight(Target.words(indices), QvpHighlightStyle(mode: .band, band: QvpColor.withAlpha(Self.accent, 0.24), padX: 0.6, radius: 1.6, layer: QvpLayer.SELECTION))
-        }
-        updateSelection(indices, on: page)
+        paintSelection(selectedIndices, on: page)
+        updateSelection(selectedIndices, on: page)
         pageController.invalidate()
         if presentActions { showsAyahActions = true }
+    }
+
+    private func replaceOrAggregateSelection(_ indices: [Int], on page: QvpPage) {
+        let aggregate = shouldAggregateSelection
+        // Qvp begins every long-press drag with its anchor word, so this captures a stable
+        // pre-gesture base. Dragging back over words can then shrink the new portion without
+        // retaining stale intermediate ranges.
+        if !selectionDragIsActive {
+            selectionAggregationBase = aggregate ? selection : nil
+            selectionDragIsActive = true
+        }
+        let selectedIndices = combinedSelectionIndices(
+            with: indices,
+            on: page,
+            base: aggregate ? selectionAggregationBase : nil
+        )
+        guard !selectedIndices.isEmpty else { return }
+        paintSelection(selectedIndices, on: page)
+        updateSelection(selectedIndices, on: page)
+        pageController.invalidate()
+    }
+
+    private func combinedSelectionIndices(with indices: [Int], on page: QvpPage, base: ReaderSelection?) -> [Int] {
+        let valid = Set(indices.filter { page.words.indices.contains($0) })
+        guard let base else { return valid.sorted() }
+        let existingKeys = Set(base.wordKeys)
+        let existing = page.words.compactMap { word -> Int? in
+            let key = QuranWordKey(surah: word.surah, ayah: word.ayah, word: word.word)
+            return existingKeys.contains(key) ? word.index : nil
+        }
+        return valid.union(existing).sorted()
+    }
+
+    private func paintSelection(_ indices: [Int], on page: QvpPage) {
+        // Qvp draws one band per line in each highlight. Separate disjoint runs so
+        // extending a selection on Mac doesn't paint over the words between them.
+        var runs: [[Int]] = []
+        for index in indices {
+            if let last = runs.last?.last, index == last + 1 {
+                runs[runs.count - 1].append(index)
+            } else {
+                runs.append([index])
+            }
+        }
+        while selectionHighlightHandles.count > runs.count {
+            page.removeHighlight(selectionHighlightHandles.removeLast())
+        }
+        for (position, run) in runs.enumerated() {
+            let target = Target.words(run)
+            if selectionHighlightHandles.indices.contains(position) {
+                page.moveHighlight(selectionHighlightHandles[position], target)
+            } else {
+                let style = QvpHighlightStyle(
+                    mode: .both, ink: 0xffffffff, band: 0x00683cff,
+                    padX: 2.5, radius: 4.5, seam: 0, layer: QvpLayer.SELECTION
+                )
+                selectionHighlightHandles.append(page.highlight(target, style))
+            }
+        }
+    }
+
+    private var shouldAggregateSelection: Bool {
+        #if os(macOS)
+        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+        return flags.contains(.shift) || flags.contains(.command)
+        #else
+        return false
+        #endif
     }
 
     private func updateSelection(_ indices: [Int], on page: QvpPage) {
@@ -695,30 +1231,82 @@ final class QuranReaderModel {
         selectionText = page.text(Target.words(indices), form: .rasmUthmani) + " (\(page.citation(indices)))"
     }
 
-    private func applyMaskIfNeeded() {
+    private func collectBrushGlyph(at point: CGPoint) {
+        guard let page = currentPage,
+              let hit = page.hitTestExactView(Float(point.x), Float(point.y)),
+              hit.word >= 0, hit.path >= 0,
+              page.words.indices.contains(hit.word) else { return }
+        let word = page.words[hit.word]
+        let offset = hit.path - word.firstPath
+        guard offset >= 0, offset < word.nPaths else { return }
+        let glyph = QuranGlyphKey(
+            word: QuranWordKey(surah: word.surah, ayah: word.ayah, word: word.word),
+            pathOffset: offset
+        )
+        guard activeBrushGlyphs.insert(glyph).inserted else { return }
+        let color: UInt32 = correctionBrushTool == .mark ? 0xe5484dff : 0xf59e0bff
+        brushPreviewStyleHandles.append(page.style(.path(hit.path), color, layer: QvpLayer.TOP))
+    }
+
+    private func erase(glyphs erased: Set<QuranGlyphKey>, fromSessionAt sessionIndex: Int) {
         guard let page = currentPage else { return }
-        page.unmask()
-        guard shouldMaskWords, let range = effectiveRange else {
-            pageController.invalidate()
+        archive.sessions[sessionIndex].mistakeRanges = archive.sessions[sessionIndex].mistakeRanges.compactMap { mark in
+            var existing: Set<QuranGlyphKey>
+            if let stored = mark.glyphs, !stored.isEmpty {
+                existing = Set(stored)
+            } else {
+                existing = Set(page.words.flatMap { word -> [QuranGlyphKey] in
+                    let key = QuranWordKey(surah: word.surah, ayah: word.ayah, word: word.word)
+                    guard mark.range.contains(key) else { return [] }
+                    return (0..<word.nPaths).map { QuranGlyphKey(word: key, pathOffset: $0) }
+                })
+            }
+            existing.subtract(erased)
+            guard let first = existing.min(), let last = existing.max() else { return nil }
+            var updated = mark
+            updated.glyphs = existing.sorted()
+            updated.range = QuranTextRange(start: first.word, end: last.word)
+            return updated
+        }
+    }
+
+    private func removeBrushPreviewStyles() {
+        guard let page = currentPage else {
+            brushPreviewStyleHandles = []
             return
         }
-        let indices = page.words.compactMap { word -> Int? in
-            let key = QuranWordKey(surah: word.surah, ayah: word.ayah, word: word.word)
-            return range.contains(key) ? word.index : nil
-        }
-        if !indices.isEmpty {
-            page.mask(Target.words(indices), .hide)
-            page.maskTransition(120)
-        }
-        pageController.invalidate()
+        for handle in brushPreviewStyleHandles { _ = page.removeStyle(handle) }
+        brushPreviewStyleHandles = []
+    }
+
+    private func cancelCorrectionBrush(rebuild: Bool) {
+        removeBrushPreviewStyles()
+        activeBrushGlyphs = []
+        lastBrushPoint = nil
+        if rebuild { rebuildMistakeHighlights() }
     }
 
     private func rebuildMistakeHighlights() {
         guard let page = currentPage else { return }
         for handle in mistakeHighlightHandles { _ = page.removeHighlight(handle) }
+        for handle in mistakeStyleHandles { _ = page.removeStyle(handle) }
         mistakeHighlightHandles = []
+        mistakeStyleHandles = []
         guard let session = selectedSession else { pageController.invalidate(); return }
         for mistake in session.mistakeRanges {
+            if let glyphs = mistake.glyphs, !glyphs.isEmpty {
+                for glyph in glyphs {
+                    let wordIndex = page.findWord(glyph.word.surah, glyph.word.ayah, glyph.word.word)
+                    guard wordIndex >= 0, page.words.indices.contains(wordIndex),
+                          glyph.pathOffset >= 0, glyph.pathOffset < page.words[wordIndex].nPaths else { continue }
+                    mistakeStyleHandles.append(page.style(
+                        .wordPath(wordIndex, glyph.pathOffset),
+                        0xe5484dff,
+                        layer: QvpLayer.HIGHLIGHT
+                    ))
+                }
+                continue
+            }
             let indices = page.words.compactMap { word -> Int? in
                 let key = QuranWordKey(surah: word.surah, ayah: word.ayah, word: word.word)
                 return mistake.range.contains(key) ? word.index : nil
@@ -730,6 +1318,41 @@ final class QuranReaderModel {
         pageController.invalidate()
     }
 
+    private func rebuildStudyHighlights() {
+        guard let page = currentPage else { return }
+        for handle in studyHighlightHandles { page.removeHighlight(handle) }
+        studyHighlightHandles = []
+
+        for kind in AyahMarkerKind.allCases {
+            let markedAyahs = Set(archive.ayahMarkers.lazy.filter { $0.kind == kind && $0.archivedAt == nil }.map(\.ayah))
+            let indices = page.words.compactMap { word -> Int? in
+                markedAyahs.contains(AyahReference(surah: word.surah, ayah: word.ayah)) ? word.index : nil
+            }
+            guard !indices.isEmpty else { continue }
+            let handle = page.highlight(
+                Target.words(indices),
+                QvpHighlightStyle(
+                    mode: .band,
+                    band: Self.markerColor(kind),
+                    padX: 0.45,
+                    radius: 1.3,
+                    layer: QvpLayer.HIGHLIGHT
+                )
+            )
+            studyHighlightHandles.append(handle)
+        }
+        pageController.invalidate()
+    }
+
+    private static func markerColor(_ kind: AyahMarkerKind) -> UInt32 {
+        switch kind {
+        case .read: 0x2f80ed2e
+        case .memorized: 0x00905138
+        case .revision: 0xf59e0b38
+        case .khatmah: 0x8b5cf638
+        }
+    }
+
     private func recordReadingPosition() {
         guard let word = currentPage?.words.first else { return }
         let position = RecentReadingPosition(id: UUID(), page: pageNumber, ayah: AyahReference(surah: word.surah, ayah: word.ayah), readAt: .now)
@@ -737,33 +1360,31 @@ final class QuranReaderModel {
         archive.recentPositions.removeAll { $0.page == pageNumber }
         archive.recentPositions.insert(position, at: 0)
         archive.recentPositions = Array(archive.recentPositions.prefix(12))
-        schedulePersistAndSync(shouldSync: false)
+        schedulePersistAndSync()
     }
 
-    private func schedulePersistAndSync(shouldSync: Bool = true) {
-        guard let studyStore else { return }
+    @discardableResult
+    private func schedulePersistAndSync(shouldSync: Bool = true) -> Task<Bool, Never>? {
+        guard let studyStore else { return nil }
         let snapshot = archive
         let previous = persistTask
-        persistTask = Task { [weak self] in
-            _ = await previous?.result
-            do { try await studyStore.save(snapshot) }
-            catch { self?.errorMessage = error.localizedDescription }
-            if shouldSync { await self?.syncCloud() }
-        }
-    }
-
-    private func makeCloudSyncIfAvailable() {
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
-              cloudSync == nil, ProductivityCloudSyncEngine.isCloudKitAvailable,
-              let storage, let studyStore else { return }
-        cloudSync = ProductivityCloudSyncEngine(
-            containerIdentifier: "iCloud.com.productivitysuite.quran",
-            zoneName: "QuranStudy",
-            stateURL: storage.cloudStateURL,
-            onRemoteChanges: { records, deletions in
-                try? await studyStore.applyCloudRecords(records, deletions: deletions)
+        let task = Task { [weak self] in
+            _ = await previous?.value
+            do {
+                try await studyStore.save(snapshot)
+                return true
+            } catch {
+                self?.errorMessage = error.localizedDescription
+                return false
             }
-        )
+        }
+        persistTask = task
+        if shouldSync {
+            Task { [weak self] in
+                if await task.value { await self?.deviceSync?.synchronize() }
+            }
+        }
+        return task
     }
 
     private func refreshProgress() {
@@ -832,7 +1453,8 @@ final class QuranReaderModel {
     }
 
     private static func mergedMistakes(_ input: [QuranMistakeRange]) -> [QuranMistakeRange] {
-        let sorted = input.sorted { $0.range.start < $1.range.start }
+        let glyphSpecific = input.filter(\.isGlyphSpecific)
+        let sorted = input.filter { !$0.isGlyphSpecific }.sorted { $0.range.start < $1.range.start }
         var result: [QuranMistakeRange] = []
         for item in sorted {
             guard let last = result.last, last.overlaps(item) else {
@@ -845,7 +1467,7 @@ final class QuranReaderModel {
                 createdAt: min(last.createdAt, item.createdAt)
             )
         }
-        return result
+        return (result + glyphSpecific).sorted { $0.range.start < $1.range.start }
     }
 
     private static func localDateIdentifier(_ date: Date = .now) -> String {

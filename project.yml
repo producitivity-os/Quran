@@ -18,10 +18,10 @@ packages:
   QuranEngine:
     url: https://github.com/quran-ws/quran-engine.git
     exactVersion: 0.6.0
-  ProductivityCloudKit:
-    path: ../../packages/ProductivityCloudKit
   ProductivityRoutineKit:
     path: ../../packages/ProductivityRoutineKit
+  ProductivitySyncKit:
+    path: ../../packages/ProductivitySyncKit
 
 targets:
   Quran:
@@ -37,23 +37,17 @@ targets:
         buildPhase: resources
     dependencies:
       - sdk: AVFoundation.framework
-      - sdk: CloudKit.framework
       - package: QuranEngine
         product: QvpKit
-      - package: ProductivityCloudKit
       - package: ProductivityRoutineKit
+      - package: ProductivitySyncKit
     entitlements:
       path: Sources/macOS/Quran.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [A44TG8C84Y.com.productivitysuite.device-sync]
         com.apple.security.network.client: true
-        com.apple.security.device.audio-input: true
-        com.apple.security.application-groups:
-          - A44TG8C84Y.com.productivitysuite.shared
-        com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.productivitysuite.quran
-        com.apple.developer.icloud-services:
-          - CloudKit
+        com.apple.security.network.server: true
     info:
       path: Sources/macOS/Info.plist
       properties:
@@ -62,7 +56,6 @@ targets:
         CFBundleVersion: "1"
         LSApplicationCategoryType: public.app-category.reference
         LSMultipleInstancesProhibited: true
-        NSMicrophoneUsageDescription: Quran records your recitation so you can listen back and mark mistakes.
         NSHighResolutionCapable: true
         NSPrincipalClass: NSApplication
         CFBundleURLTypes:
@@ -103,28 +96,29 @@ targets:
       - path: Resources/QuranData
         buildPhase: resources
     dependencies:
+      - target: QuranRecordingWidget
+        embed: true
       - sdk: AVFoundation.framework
-      - sdk: CloudKit.framework
       - package: QuranEngine
         product: QvpKit
-      - package: ProductivityCloudKit
       - package: ProductivityRoutineKit
+      - package: ProductivitySyncKit
     entitlements:
       path: Sources/iOS/QuranIOS.entitlements
       properties:
-        com.apple.security.application-groups:
-          - A44TG8C84Y.com.productivitysuite.shared
-        com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.productivitysuite.quran
-        com.apple.developer.icloud-services:
-          - CloudKit
+        keychain-access-groups: [$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER), $(AppIdentifierPrefix)com.productivitysuite.device-sync]
     info:
       path: Sources/iOS/Info.plist
       properties:
         CFBundleDisplayName: Quran
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
-        NSMicrophoneUsageDescription: Quran records your recitation so you can listen back and mark mistakes.
+        NSMicrophoneUsageDescription: Quran records your recitation for review on your Mac.
+        NSCameraUsageDescription: Quran uses the camera to scan the pairing QR code from Sync on your Mac.
+        NSLocalNetworkUsageDescription: Quran connects to Sync on your Mac over your local network.
+        NSBonjourServices: [_quran-sync._tcp]
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
         CFBundleURLTypes:
           - CFBundleURLName: com.productivitysuite.quran.routines
             CFBundleURLSchemes:
@@ -143,6 +137,27 @@ targets:
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1,2"
 
+  QuranRecordingWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources/iOS/QuranRecordingAttributes.swift
+      - path: Sources/RecordingWidget/QuranRecordingWidget.swift
+    info:
+      path: Sources/RecordingWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Quran Recording
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.productivitysuite.quran.ios.recording
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
   QuranIOSTests:
     type: bundle.unit-test
     platform: iOS
@@ -157,6 +172,20 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Quran.app/Quran
         BUNDLE_LOADER: $(TEST_HOST)
+
+  QuranIOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: UITests
+    dependencies:
+      - target: QuranIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.productivitysuite.quran.ios.ui-tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: QuranIOS
 
 schemes:
   Quran:
@@ -178,10 +207,11 @@ schemes:
       targets:
         QuranIOS: all
         QuranIOSTests: [test]
+        QuranIOSUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
-      targets: [QuranIOSTests]
+      targets: [QuranIOSTests, QuranIOSUITests]
     archive:
       config: Release

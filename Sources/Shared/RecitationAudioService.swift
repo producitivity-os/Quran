@@ -1,6 +1,9 @@
 @preconcurrency import AVFoundation
 import Foundation
 import Observation
+#if os(iOS)
+import UIKit
+#endif
 
 @MainActor
 @Observable
@@ -11,6 +14,8 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
     private(set) var recordingElapsed: TimeInterval = 0
     private(set) var playbackTime: TimeInterval = 0
     private(set) var playbackDuration: TimeInterval = 0
+    private(set) var playbackWaveform: [Double] = []
+    private(set) var playbackURL: URL?
     private(set) var waveform: [Double] = Array(repeating: 0.04, count: 30)
     private(set) var lastError: String?
 
@@ -21,17 +26,50 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
 
     var isCapturing: Bool { isRecording || isPaused }
 
+    #if os(iOS)
+    var onRecordingInterrupted: (() -> Void)?
+
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(audioSessionInterrupted(_:)),
+            name: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance()
+        )
+    }
+
+    @objc nonisolated private func audioSessionInterrupted(_ notification: Notification) {
+        guard let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              raw == AVAudioSession.InterruptionType.began.rawValue else { return }
+        Task { @MainActor [weak self] in
+            guard self?.isCapturing == true else { return }
+            self?.onRecordingInterrupted?()
+        }
+    }
+
+    nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        recordingEndedUnexpectedly(ObjectIdentifier(recorder))
+    }
+
+    nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: (any Error)?) {
+        recordingEndedUnexpectedly(ObjectIdentifier(recorder))
+    }
+
+    nonisolated private func recordingEndedUnexpectedly(_ recorderID: ObjectIdentifier) {
+        Task { @MainActor [weak self] in
+            guard let self, let recorder, ObjectIdentifier(recorder) == recorderID, isCapturing else { return }
+            onRecordingInterrupted?()
+        }
+    }
+
     func beginRecording(at url: URL) async -> Bool {
         guard await requestPermission() else {
             lastError = "Microphone access is required to record a recitation."
             return false
         }
         do {
-#if os(iOS)
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker])
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
             try session.setActive(true)
-#endif
             resetPlayback()
             let settings: [String: Any] = [
                 AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
@@ -42,8 +80,9 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
             let recorder = try AVAudioRecorder(url: url, settings: settings)
             recorder.delegate = self
             recorder.isMeteringEnabled = true
-            recorder.prepareToRecord()
-            guard recorder.record() else { return false }
+            guard recorder.prepareToRecord() else { throw CocoaError(.fileWriteUnknown) }
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
+            guard recorder.record() else { throw CocoaError(.fileWriteUnknown) }
             self.recorder = recorder
             isRecording = true
             isPaused = false
@@ -53,35 +92,41 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
             beginMetering()
             return true
         } catch {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             lastError = error.localizedDescription
             return false
         }
     }
+    #endif
 
     func pauseRecording() {
         guard isRecording else { return }
+        recordingElapsed = max(recordingElapsed, recorder?.currentTime ?? 0)
         recorder?.pause()
-        recordingElapsed = recorder?.currentTime ?? recordingElapsed
         isRecording = false
         isPaused = true
+        meterTask?.cancel()
+        meterTask = nil
     }
 
     func resumeRecording() {
         guard isPaused, recorder?.record() == true else { return }
         isPaused = false
         isRecording = true
+        beginMetering()
     }
 
     @discardableResult
     func stopRecording() -> TimeInterval {
-        let elapsed = recorder?.currentTime ?? recordingElapsed
+        let recorder = self.recorder
+        let elapsed = max(recorder?.currentTime ?? 0, recordingElapsed)
+        self.recorder = nil
         recorder?.stop()
-        recorder = nil
         meterTask?.cancel()
         meterTask = nil
         isRecording = false
         isPaused = false
-        recordingElapsed = max(0, elapsed)
+        recordingElapsed = recorder.flatMap { try? AVAudioPlayer(contentsOf: $0.url).duration } ?? elapsed
 #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
 #endif
@@ -90,8 +135,7 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
 
     func togglePlayback(url: URL) {
         if isPlaying {
-            player?.pause()
-            isPlaying = false
+            pausePlayback()
             return
         }
         do {
@@ -100,10 +144,10 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
             try session.setCategory(.playback, mode: .spokenAudio)
             try session.setActive(true)
 #endif
-            if player?.url != url {
-                player = try AVAudioPlayer(contentsOf: url)
-                player?.delegate = self
-                player?.prepareToPlay()
+            try configurePlayer(url: url)
+            if let player, player.currentTime >= player.duration - 0.01 {
+                player.currentTime = 0
+                playbackTime = 0
             }
             player?.play()
             isPlaying = true
@@ -113,6 +157,36 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    func preparePlayback(url: URL, cachedWaveform: [Double] = []) async {
+        do {
+            try configurePlayer(url: url)
+            if !cachedWaveform.isEmpty {
+                playbackWaveform = cachedWaveform
+                return
+            }
+            let peaks = try await Task.detached(priority: .utility) {
+                try Self.extractWaveform(from: url)
+            }.value
+            guard playbackURL == url else { return }
+            playbackWaveform = peaks
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func pausePlayback() {
+        player?.pause()
+        isPlaying = false
+        playbackTask?.cancel()
+        playbackTask = nil
+    }
+
+    func seek(to time: TimeInterval) {
+        guard let player else { return }
+        player.currentTime = min(max(0, time), player.duration)
+        playbackTime = player.currentTime
     }
 
     func skip(by seconds: TimeInterval) {
@@ -132,8 +206,24 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         isPlaying = false
-        playbackTime = 0
+        playbackTime = player.duration
         playbackTask?.cancel()
+    }
+
+    private func configurePlayer(url: URL) throws {
+        guard player?.url != url else { return }
+        player?.stop()
+        playbackTask?.cancel()
+        let next = try AVAudioPlayer(contentsOf: url)
+        next.delegate = self
+        next.prepareToPlay()
+        player = next
+        playbackURL = url
+        playbackTime = 0
+        playbackDuration = next.duration
+        playbackWaveform = []
+        isPlaying = false
+        lastError = nil
     }
 
     private func beginMetering() {
@@ -143,8 +233,14 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
                 try? await Task.sleep(for: .milliseconds(33))
                 guard let self, self.isCapturing else { break }
                 guard self.isRecording, let recorder = self.recorder else { continue }
-                recorder.updateMeters()
                 self.recordingElapsed = recorder.currentTime
+                #if os(iOS)
+                if UIApplication.shared.applicationState == .background {
+                    try? await Task.sleep(for: .milliseconds(215))
+                    continue
+                }
+                #endif
+                recorder.updateMeters()
                 let decibels = Double(recorder.averagePower(forChannel: 0))
                 let normalized = max(0.04, min(1, pow(10, decibels / 35)))
                 self.waveform.append(normalized)
@@ -165,22 +261,46 @@ final class RecitationAudioService: NSObject, AVAudioRecorderDelegate, AVAudioPl
         }
     }
 
+    #if os(iOS)
     private func requestPermission() async -> Bool {
-#if os(iOS)
         return await withCheckedContinuation { continuation in
             AVAudioApplication.requestRecordPermission { granted in
                 continuation.resume(returning: granted)
             }
         }
-#else
-        switch AVCaptureDevice.authorizationStatus(for: .audio) {
-        case .authorized:
-            return true
-        case .notDetermined:
-            return await AVCaptureDevice.requestAccess(for: .audio)
-        default:
-            return false
+    }
+    #endif
+
+    nonisolated private static func extractWaveform(from url: URL, binCount: Int = 512) throws -> [Double] {
+        let file = try AVAudioFile(
+            forReading: url,
+            commonFormat: .pcmFormatFloat32,
+            interleaved: false
+        )
+        let totalFrames = max(Int64(file.length), 1)
+        let channels = max(Int(file.processingFormat.channelCount), 1)
+        let capacity: AVAudioFrameCount = 8_192
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: capacity) else {
+            return []
         }
-#endif
+        var peaks = [Double](repeating: 0.025, count: binCount)
+        var frameOffset: Int64 = 0
+
+        while frameOffset < totalFrames {
+            let remaining = totalFrames - frameOffset
+            try file.read(into: buffer, frameCount: AVAudioFrameCount(min(Int64(capacity), remaining)))
+            let frames = Int(buffer.frameLength)
+            guard frames > 0, let channelData = buffer.floatChannelData else { break }
+            for frame in 0..<frames {
+                let bin = min(binCount - 1, Int((frameOffset + Int64(frame)) * Int64(binCount) / totalFrames))
+                var amplitude: Float = 0
+                for channel in 0..<channels {
+                    amplitude = max(amplitude, abs(channelData[channel][frame]))
+                }
+                peaks[bin] = max(peaks[bin], min(1, Double(amplitude)))
+            }
+            frameOffset += Int64(frames)
+        }
+        return peaks
     }
 }

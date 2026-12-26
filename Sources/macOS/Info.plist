@@ -37,8 +37,6 @@
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Quran records your recitation so you can listen back and mark mistakes.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -211,6 +211,7 @@
 		1284E064A7E814EC6A505391 /* 371.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B6E72E9C2E650499B3179E3B /* 371.qvp */; };
 		12B5325F0760E4B882F7F9AF /* 441.qvp in Resources */ = {isa = PBXBuildFile; fileRef = AC1A6DAAD30ADBB3E2AE18AE /* 441.qvp */; };
 		12CA4798607FCB3D1578CB01 /* 415.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8BFB1A94F1E5001CD00E71A1 /* 415.qvp */; };
+		12D1DD317640F786075F325E /* QuranRecordingWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4E6A04F99392E1B435DD9AA1 /* QuranRecordingWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		12E4F0DE1207E0BFF2BF55FD /* 406.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B54902E4773A1BB2815BA3E0 /* 406.qvp */; };
 		1305B6BFBA9480EE07F0F2E4 /* 545.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 6A9FDD7EFCE7E2F198DBA23C /* 545.qvp */; };
 		134B7048DAAB2D49C095EAF3 /* 032.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 92016BC564CD69DD81C0710E /* 032.words.json */; };
@@ -247,7 +248,7 @@
 		164E2731DF7D7E00B2FE9901 /* 220.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 776DFE98E047634AC10E5BE5 /* 220.qvp */; };
 		167E88C930CD51F1B10519F2 /* 337.words.json in Resources */ = {isa = PBXBuildFile; fileRef = E015C7D7BED260067219DF7B /* 337.words.json */; };
 		16A65A63704F9E692B67A693 /* 366.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 43C7F976B0F441AC629A80C4 /* 366.words.json */; };
-		16C9B43BBF294655182C6B00 /* ProductivityRoutineKit in Frameworks */ = {isa = PBXBuildFile; productRef = E65E7E51CFB78D97C28617D4 /* ProductivityRoutineKit */; };
+		16C9B43BBF294655182C6B00 /* ProductivitySyncKit in Frameworks */ = {isa = PBXBuildFile; productRef = F9D962DBFF12E2FE72638968 /* ProductivitySyncKit */; };
 		16E40983B69E4F37D2C2350E /* 598.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B899081BF407416268518D5 /* 598.words.json */; };
 		16E48016A7F0D5CCC637D639 /* 041.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 0C6A9322070FFF40C5FAAF66 /* 041.qvp */; };
 		170C269414D811B3A3A292C8 /* 252.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 32DCB1250F143464BEE1D3FF /* 252.words.json */; };
@@ -293,6 +294,7 @@
 		1A4B915BCE427046CA71219B /* 518.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 6350BF94C4ED130209F1D5BA /* 518.qvp */; };
 		1ABA0B6150FDA62EDBCF99F6 /* 157.qvp in Resources */ = {isa = PBXBuildFile; fileRef = A2DCAB6A220851314D7BD4CA /* 157.qvp */; };
 		1AC387451859F6CDCC08844F /* 111.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 8DA1FB9CE14F5E50A4ED730E /* 111.words.json */; };
+		1AD77961D13BB03739B28930 /* QuranRecordingActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168476C5FC17877F898AAC60 /* QuranRecordingActivity.swift */; };
 		1AE462233EE55CAAC34903AC /* 285.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 53E050179FDC8ABF14A3D736 /* 285.words.json */; };
 		1AE675C7F2088F016CF4B0E9 /* 460.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E869B1898CF127F6D21D17C /* 460.words.json */; };
 		1AF0A20E0BAAA764E955A91B /* 503.qvp in Resources */ = {isa = PBXBuildFile; fileRef = C1C796D341B7D1333DC845A4 /* 503.qvp */; };
@@ -370,7 +372,7 @@
 		20FED7126309BCE00D143E02 /* 363.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 21AAB9608879480A66FF5CA9 /* 363.qvp */; };
 		2115CEDF2EDDDC090D44AA00 /* 051.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 67E9ABC30AFEC63BC0FCBC0C /* 051.words.json */; };
 		213CB08717786EA49C6D5841 /* 331.words.json in Resources */ = {isa = PBXBuildFile; fileRef = D171D8D39CAC7B2137342369 /* 331.words.json */; };
-		21449FBA480DD1EEBB7580C6 /* ProductivityCloudKit in Frameworks */ = {isa = PBXBuildFile; productRef = F20A86E29963A76BD6247229 /* ProductivityCloudKit */; };
+		21449FBA480DD1EEBB7580C6 /* ProductivityRoutineKit in Frameworks */ = {isa = PBXBuildFile; productRef = A9C45F69B3D71CEBD799B886 /* ProductivityRoutineKit */; };
 		21682E92C6C294240D029C48 /* 034.qvp in Resources */ = {isa = PBXBuildFile; fileRef = EE2EABBA16414554FB7723AD /* 034.qvp */; };
 		21A8C1E74151A194626D9737 /* QuranContentRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5013AAA40491B40F5743CDCA /* QuranContentRepository.swift */; };
 		21B2C6DEC3BC25D1006B3A75 /* 107.words.json in Resources */ = {isa = PBXBuildFile; fileRef = F202903E52459E06664C9B02 /* 107.words.json */; };
@@ -523,6 +525,7 @@
 		309005D880E8F5772BF89A68 /* 159.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DC71DE6CF6C00BAF22CA6FD /* 159.words.json */; };
 		30A8BAAA2D91DDE1B2C56759 /* 493.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 7DCA5B917EE3C33E8E439934 /* 493.qvp */; };
 		30FB78C8424A64918CD39A60 /* 167.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 16A37A4637EA3CA76C98AB77 /* 167.words.json */; };
+		30FC47604DF340CA8F5598E7 /* QuranCoreImagePageCurl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8826531D764B46EABBFC2024 /* QuranCoreImagePageCurl.swift */; };
 		31258B6287B38BC5B044F6A4 /* 446.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 23FD4D0DD5BCD2001FA49D45 /* 446.words.json */; };
 		3126635FBB1F746E8DD13C8B /* 368.qvp in Resources */ = {isa = PBXBuildFile; fileRef = D0860A8BA2B49733D1B637AE /* 368.qvp */; };
 		3127D091DA5E8E506C883AFB /* 419.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 4C9753000FBC1F77C95925E6 /* 419.words.json */; };
@@ -709,6 +712,7 @@
 		4418BD2DABDC5263ED2E63DA /* 274.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 01FB183C67DC74EA2F3D6CD4 /* 274.qvp */; };
 		442CAD9AFAA86486EFD38289 /* 517.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 946DC9722D9B2D835E4D9023 /* 517.words.json */; };
 		4433230AF1CF91727907027F /* 408.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 298E90451CCFEE4FFF455AC3 /* 408.qvp */; };
+		444AA46D79A97DD33790902B /* QuranRecordingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EDCAFBBBC6DC724DC3CB6CF /* QuranRecordingAttributes.swift */; };
 		444EA517183E3BC564A9F075 /* 527.words.json in Resources */ = {isa = PBXBuildFile; fileRef = E9DAD9372A3E94011B991A5F /* 527.words.json */; };
 		447296D4768E479F9B273743 /* 234.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 7EBB06C24DA7FDA0382DF5C1 /* 234.qvp */; };
 		44ACD5C33F686293DCBCF244 /* 525.qvp in Resources */ = {isa = PBXBuildFile; fileRef = A7C7508D0DDAF8688B35F2E7 /* 525.qvp */; };
@@ -888,7 +892,6 @@
 		561FE30813DB61C491AAC7AF /* 182.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 7D38F361984B28468D2B1C6F /* 182.qvp */; };
 		5686300BA1D5B1306863D9A2 /* 242.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 57BAA8D4B285E603F96CB73C /* 242.qvp */; };
 		568954182657B0D055DADAF4 /* 433.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 721E85DC95DC9AC62E766329 /* 433.words.json */; };
-		56C0FE2D47EB78F690E4B011 /* QuranCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FC66C2DA585FA6F1F8595B /* QuranCloudSync.swift */; };
 		56CED3609F91A8D38F8A82A0 /* 449.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 44AAEED00895AB22CFD25E3D /* 449.qvp */; };
 		56E1B3D488741A4724C7331F /* 147.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F6FC013C22EEC0FBA756DF5 /* 147.words.json */; };
 		56E1B70261148D27DE1B0B73 /* 018.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 851D5D38BA6D55A3A96CA86B /* 018.words.json */; };
@@ -915,6 +918,7 @@
 		58ABCB6DD1DC4FD4E0894D2E /* 415.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 913F7C7E7EA96E2E00BDFB87 /* 415.words.json */; };
 		58E58EC5E5570539114B336A /* 433.qvp in Resources */ = {isa = PBXBuildFile; fileRef = CABB47DFB9D56225EE9BC717 /* 433.qvp */; };
 		591A235B8C276CAEBAA1A039 /* 444.qvp in Resources */ = {isa = PBXBuildFile; fileRef = EF562EB739785F65E916CB7C /* 444.qvp */; };
+		59608498D8671310DF6C6921 /* QuranDeviceSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F89CE8FF78CBF3F3117D30AE /* QuranDeviceSync.swift */; };
 		598B7E425CC07713ECC53A11 /* 539.words.json in Resources */ = {isa = PBXBuildFile; fileRef = B07484B0C7481FF50CE24031 /* 539.words.json */; };
 		59983091D4F5F0BF9DDEAA15 /* 129.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 79AEACC2BAD33D6D9465B0B7 /* 129.words.json */; };
 		59B202E28AA9C56D7D78D7A0 /* 507.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8E53AA616B44ED60C0E8E78E /* 507.qvp */; };
@@ -1021,7 +1025,6 @@
 		658B82309E13978C2370082C /* 043.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 81FF0A46E2D11CD16CA471AE /* 043.qvp */; };
 		65C391C3D47B8E0FDD644E6C /* 176.qvp in Resources */ = {isa = PBXBuildFile; fileRef = BADAF2A8A119E9AFDFA6EBC5 /* 176.qvp */; };
 		65CADB5F59678BEE2EC25E44 /* 535.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 4215A1F137D83CB95F01BAD1 /* 535.qvp */; };
-		65CE9E431D2E24080B7C8C91 /* QuranCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FC66C2DA585FA6F1F8595B /* QuranCloudSync.swift */; };
 		65E1610A34B75A182EBFE378 /* 276.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 28F67A2F3B955E916F15BA7E /* 276.words.json */; };
 		65FB1206B3A2E539F15E465A /* 596.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 045A70B6B010F6F4F34E86DD /* 596.qvp */; };
 		662C9EDCA7E65946774FB728 /* 467.qvp in Resources */ = {isa = PBXBuildFile; fileRef = C1BC1935AF26FFE7C9312080 /* 467.qvp */; };
@@ -1182,6 +1185,7 @@
 		770EE4BC2581C254737D7BA8 /* 486.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 416C3C0093FCC252F58B19AB /* 486.words.json */; };
 		77213CC8AD5DE05AE8165317 /* 230.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 607FEBF3CA2CDC75D64B6254 /* 230.words.json */; };
 		777F9B12F3047CFB1296F577 /* 179.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F962E0262C6A96C7E772655 /* 179.words.json */; };
+		77A87BDB46F77CCC365AAF6A /* QuranReaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7429B3250BBC9E873AD78672 /* QuranReaderUITests.swift */; };
 		77D37241BD824929DA5F91E9 /* 266.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8AF4CEF6AF25482142BDD722 /* 266.qvp */; };
 		77E802B0C3102E6A67AADAB2 /* 130.qvp in Resources */ = {isa = PBXBuildFile; fileRef = F78A6026714B944F62BD1B2C /* 130.qvp */; };
 		77FD56B71FF64EB7CF26CF50 /* 244.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 775368EAF6C71D7780DABED0 /* 244.words.json */; };
@@ -1401,7 +1405,6 @@
 		8D52AE00522FAE8CB63564B9 /* 368.qvp in Resources */ = {isa = PBXBuildFile; fileRef = D0860A8BA2B49733D1B637AE /* 368.qvp */; };
 		8D5E1C968FE6759277FCA0F0 /* 161.qvp in Resources */ = {isa = PBXBuildFile; fileRef = FFCDD2EEBC2710D0D79A23DD /* 161.qvp */; };
 		8D88CB146B49156720944A9B /* 117.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 555F42DF50A64715465B54B3 /* 117.words.json */; };
-		8DC656ABD68B244D28720169 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E28DAB5FE6BA9C498899BA5 /* CloudKit.framework */; };
 		8E1AF1E9B15469831A17631D /* 142.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 36AB68D8434C88E8E3135A3E /* 142.qvp */; };
 		8E61C462BA726F286F843D01 /* 438.words.json in Resources */ = {isa = PBXBuildFile; fileRef = D1D8AB9B3F6A23B9B4F04B24 /* 438.words.json */; };
 		8E7ACE5EDED892BBAF706D3E /* 479.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 8655E5DB5DB11208223B46A6 /* 479.words.json */; };
@@ -1750,7 +1753,6 @@
 		AF93D29F16EB5D054CC2D48E /* 455.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 762FC9D77C01C37CDF449EE5 /* 455.qvp */; };
 		AFB6ADFE06D045B9CB16CF38 /* 005.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 080DC1D3078BB9FEA5971CC2 /* 005.qvp */; };
 		AFD9C15CA7DA015A36979B2D /* 106.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 6713BEFD3AD697F863F36E69 /* 106.qvp */; };
-		B002AC42487A3EFF5DEC45B9 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E28DAB5FE6BA9C498899BA5 /* CloudKit.framework */; };
 		B018F5CBB47414449D901B00 /* 013.words.json in Resources */ = {isa = PBXBuildFile; fileRef = CA6C4C69549493602A5BFD1C /* 013.words.json */; };
 		B0ADD2A7475FD04CCC811F26 /* 400.words.json in Resources */ = {isa = PBXBuildFile; fileRef = E9461644EC7F5F0368D12E3E /* 400.words.json */; };
 		B0B54ED02408C16884AB9B91 /* 419.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 29F61F9466981C506F65ACE2 /* 419.qvp */; };
@@ -1959,6 +1961,7 @@
 		C5C09B40D83C2B04A001C6C4 /* 074.words.json in Resources */ = {isa = PBXBuildFile; fileRef = D4877DFED2064508F200C052 /* 074.words.json */; };
 		C5C58B0BD0F35D7B5391664B /* 117.qvp in Resources */ = {isa = PBXBuildFile; fileRef = A52C6AFCAECB49470E4E3D87 /* 117.qvp */; };
 		C5EA4A15F3D94A340C7C3E28 /* 213.qvp in Resources */ = {isa = PBXBuildFile; fileRef = A088075CCFE7B53C143C54BC /* 213.qvp */; };
+		C6221BBB80032CDEAA9C58EA /* QuranRecordingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057A4396A4651A2DC26C94CD /* QuranRecordingWidget.swift */; };
 		C62EF49C8F51E693CD76937F /* 392.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 96D95765A457E16193260546 /* 392.words.json */; };
 		C66012C7FEE0C315DC15032D /* 500.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 2AC26C4CF0077E0105DCD85C /* 500.qvp */; };
 		C664E9E8AA9A704302386D91 /* 359.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 56B38678E48EA9C36DA7E8D5 /* 359.words.json */; };
@@ -2109,6 +2112,7 @@
 		D661E9346FE96ED893980B9D /* 091.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 3353DFA98020A652E0796BE9 /* 091.qvp */; };
 		D66232191777B6F95AF53BEB /* 336.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 25E67CD0EDFBD2553967F64D /* 336.words.json */; };
 		D670BB972D1B34D741388DB4 /* 476.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 46B35CF6C26AB398CEF8946D /* 476.words.json */; };
+		D6935AC7222BE1B1A8EED023 /* QuranRecordingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EDCAFBBBC6DC724DC3CB6CF /* QuranRecordingAttributes.swift */; };
 		D69C07D10846C8EACB98C1BA /* 557.qvp in Resources */ = {isa = PBXBuildFile; fileRef = BEBC5ADD22A7975CAB6077B2 /* 557.qvp */; };
 		D6C50964C91D5ADCB4AE8526 /* 195.words.json in Resources */ = {isa = PBXBuildFile; fileRef = FD30D7D2E22A463BE198382A /* 195.words.json */; };
 		D6CB434AD21AD73E3CF526AD /* 554.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 522A113D3221C5D41671F4E9 /* 554.qvp */; };
@@ -2233,7 +2237,7 @@
 		E4E7F51D34D94584BC971445 /* 285.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B8B1A275F2A3F58B1FF29693 /* 285.qvp */; };
 		E532A359BBD75652F2B40976 /* 521.words.json in Resources */ = {isa = PBXBuildFile; fileRef = D90A7BF3499A0EC063EF6132 /* 521.words.json */; };
 		E532AE3D993D955219B88AAE /* 283.qvp in Resources */ = {isa = PBXBuildFile; fileRef = CAB71CE71E1659F2B3E06818 /* 283.qvp */; };
-		E536C4786185D707FBBE9707 /* ProductivityRoutineKit in Frameworks */ = {isa = PBXBuildFile; productRef = A9C45F69B3D71CEBD799B886 /* ProductivityRoutineKit */; };
+		E536C4786185D707FBBE9707 /* ProductivitySyncKit in Frameworks */ = {isa = PBXBuildFile; productRef = 891E6A28787E51A1CE5DC567 /* ProductivitySyncKit */; };
 		E54ED696E375F498FF146A7A /* 086.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 3CC91A9421448278E99C1F44 /* 086.qvp */; };
 		E55960DADE811DCD8BDDA48C /* 559.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 27F227530279B34522F56B06 /* 559.words.json */; };
 		E57AE8B0D13BB4E7591661E7 /* 543.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 168374FD093CFF25FF61F2C5 /* 543.words.json */; };
@@ -2259,6 +2263,7 @@
 		E7CC2D44D0C4FA36E6D0693F /* 458.qvp in Resources */ = {isa = PBXBuildFile; fileRef = E643BFD1A9BDEADD68CFEE75 /* 458.qvp */; };
 		E7E11FB05E30E1BECD2D49BB /* 451.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 9E5107D93E1B341FDD866F46 /* 451.qvp */; };
 		E81CB03600B6BBE9F325314C /* 118.words.json in Resources */ = {isa = PBXBuildFile; fileRef = CE5505C4C06176F0069CD38D /* 118.words.json */; };
+		E8558D484CC8A419E5A84F5C /* QuranDeviceSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F89CE8FF78CBF3F3117D30AE /* QuranDeviceSync.swift */; };
 		E8803B4912943EC66E62D2AE /* 012.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 3B6F906EAF7EEDACE9F4C4FB /* 012.qvp */; };
 		E8A2CB2787706E2EBE2C65C4 /* 427.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 860C80603366BA74FF50C5A1 /* 427.words.json */; };
 		E8EC943946A0531157538024 /* 175.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 5731EA45BB392D37F98F5973 /* 175.qvp */; };
@@ -2366,6 +2371,7 @@
 		F50F905B2011B8C8CE34D004 /* 330.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 1427B6357400F7ABC09BC28E /* 330.words.json */; };
 		F51D5C57DD9E1EA28F60AB17 /* 061.words.json in Resources */ = {isa = PBXBuildFile; fileRef = A19A0DF2140318C4928452F1 /* 061.words.json */; };
 		F530F8F8DC9E13E7C6B5C4ED /* 058.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 808D890B47EF3A73B91DA26A /* 058.words.json */; };
+		F532895C6D103B78E221B8CE /* QuranSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7901E7908F4D2178B8D92570 /* QuranSettingsView.swift */; };
 		F5489DCA3EF39D5748FA3090 /* 040.words.json in Resources */ = {isa = PBXBuildFile; fileRef = FDC5450D34D71C1D8373BED4 /* 040.words.json */; };
 		F5668D2FE86D095550AFE735 /* 166.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 0A7D337D36239C5EA55818A7 /* 166.qvp */; };
 		F568647D912CE3488130C4C1 /* 462.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 4571DB7619B4B5A4E2732F91 /* 462.words.json */; };
@@ -2399,7 +2405,7 @@
 		F8CBC21F54B1002720EAA6DA /* 517.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 1B58114A56F34A1E7084C97D /* 517.qvp */; };
 		F9225D741C9ED36DBAACCABD /* 528.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 9FE2F39BFEF84A5A3CCCA004 /* 528.words.json */; };
 		F9331062F6DC54CF750FE044 /* 418.words.json in Resources */ = {isa = PBXBuildFile; fileRef = A09657C905D6DEB1AAEABBD8 /* 418.words.json */; };
-		F953EBC697E76661D01DA447 /* ProductivityCloudKit in Frameworks */ = {isa = PBXBuildFile; productRef = 760972F49DD23F998E36FCF9 /* ProductivityCloudKit */; };
+		F953EBC697E76661D01DA447 /* ProductivityRoutineKit in Frameworks */ = {isa = PBXBuildFile; productRef = E65E7E51CFB78D97C28617D4 /* ProductivityRoutineKit */; };
 		F95576E1B5FE1FC29DAB81A3 /* 233.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B076EBE07EBF20376195B031 /* 233.qvp */; };
 		F98300C0341699D011042336 /* 163.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 10D9383DC283640DB9869911 /* 163.words.json */; };
 		F9854AF6BE13F38097AEA4D8 /* 431.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 962724C0003E6D38315028EF /* 431.words.json */; };
@@ -2472,12 +2478,27 @@
 		FFC9EAF4CEE667F8C19F9107 /* 388.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E514453A1FFE329447FC656 /* 388.words.json */; };
 		FFD337F30932D124AACDADA5 /* 424.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 97E0E8BE12921227CAA56E78 /* 424.qvp */; };
 		FFE14732BBC6FBE2D306B349 /* 442.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 9AE7E8B84B7225454EB23F60 /* 442.words.json */; };
+		FFE3EA45A3888DDD1299626C /* QuranSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7901E7908F4D2178B8D92570 /* QuranSettingsView.swift */; };
 		FFE61BC9E834EDD482FDD049 /* 331.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8B44634C80271DDA022283B3 /* 331.qvp */; };
 		FFF353DF25502E211DC37526 /* 125.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F76E0E7C3DF5DC197FAA645 /* 125.words.json */; };
 		FFF4524B708905C3B36E6706 /* 593.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3ABAFF8E8954D4E820D31C17 /* 593.words.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		44696655D8773B9C63442822 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C46EDB9E2FE24F2437F4478B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE0225564EB4E5A3E6046F72;
+			remoteInfo = QuranRecordingWidget;
+		};
+		4AEA7A0A94E0840947AC01D8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C46EDB9E2FE24F2437F4478B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5E28CFAFB7FA136900DD6F96;
+			remoteInfo = QuranIOS;
+		};
 		A2DF0DBDABB74723C6076682 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = C46EDB9E2FE24F2437F4478B /* Project object */;
@@ -2493,6 +2514,20 @@
 			remoteInfo = QuranIOS;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4DD25719FA8A177C7E2B1789 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				12D1DD317640F786075F325E /* QuranRecordingWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		000430C987DFA0FF94FE569A /* 469.qvp */ = {isa = PBXFileReference; path = 469.qvp; sourceTree = "<group>"; };
@@ -2523,6 +2558,7 @@
 		05141625E8DFB076D28B7BAC /* 550.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 550.words.json; sourceTree = "<group>"; };
 		0530BB9143BA39640208F3EE /* 369.qvp */ = {isa = PBXFileReference; path = 369.qvp; sourceTree = "<group>"; };
 		05557D9F4E236CD084104EBD /* 023.qvp */ = {isa = PBXFileReference; path = 023.qvp; sourceTree = "<group>"; };
+		057A4396A4651A2DC26C94CD /* QuranRecordingWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranRecordingWidget.swift; sourceTree = "<group>"; };
 		0629AAA5F4372F595B75F616 /* 053.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 053.words.json; sourceTree = "<group>"; };
 		06429B7A25F331A2CD550BB2 /* 129.qvp */ = {isa = PBXFileReference; path = 129.qvp; sourceTree = "<group>"; };
 		0643DA1A7459A0E24E675AE5 /* 347.qvp */ = {isa = PBXFileReference; path = 347.qvp; sourceTree = "<group>"; };
@@ -2557,7 +2593,6 @@
 		0C9BDEB86573296CDBD1711A /* 019.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 019.words.json; sourceTree = "<group>"; };
 		0CCAD6C886F3E7CC2D911A70 /* 075.qvp */ = {isa = PBXFileReference; path = 075.qvp; sourceTree = "<group>"; };
 		0D35FA045F8016D9675ED15A /* 087.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 087.words.json; sourceTree = "<group>"; };
-		0E28DAB5FE6BA9C498899BA5 /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = System/Library/Frameworks/CloudKit.framework; sourceTree = SDKROOT; };
 		0E2FD124945F903543EE75DB /* 546.qvp */ = {isa = PBXFileReference; path = 546.qvp; sourceTree = "<group>"; };
 		0E64890A74D19FC9F1E5A3D2 /* 481.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 481.words.json; sourceTree = "<group>"; };
 		0E8D1B9B6EBD0F8236C93920 /* 424.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 424.words.json; sourceTree = "<group>"; };
@@ -2584,7 +2619,6 @@
 		12B261F855E9577F9F87879A /* 380.qvp */ = {isa = PBXFileReference; path = 380.qvp; sourceTree = "<group>"; };
 		12E9F5CFF1335D09C43EF5A9 /* 229.qvp */ = {isa = PBXFileReference; path = 229.qvp; sourceTree = "<group>"; };
 		12F7D90501A1C3318144A32D /* 417.qvp */ = {isa = PBXFileReference; path = 417.qvp; sourceTree = "<group>"; };
-		12FC66C2DA585FA6F1F8595B /* QuranCloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranCloudSync.swift; sourceTree = "<group>"; };
 		1310F0F8D5C4B4701973A5D3 /* 345.qvp */ = {isa = PBXFileReference; path = 345.qvp; sourceTree = "<group>"; };
 		1337E2F65985C0D5C72FD088 /* 284.qvp */ = {isa = PBXFileReference; path = 284.qvp; sourceTree = "<group>"; };
 		139200E1AACEDAB763C8A0AE /* VERSION.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = VERSION.json; sourceTree = "<group>"; };
@@ -2602,6 +2636,7 @@
 		15D0F95C388779A31A8A1153 /* 381.qvp */ = {isa = PBXFileReference; path = 381.qvp; sourceTree = "<group>"; };
 		160C63D2C764DCF11A6224FA /* 489.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 489.words.json; sourceTree = "<group>"; };
 		168374FD093CFF25FF61F2C5 /* 543.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 543.words.json; sourceTree = "<group>"; };
+		168476C5FC17877F898AAC60 /* QuranRecordingActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranRecordingActivity.swift; sourceTree = "<group>"; };
 		16A37A4637EA3CA76C98AB77 /* 167.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 167.words.json; sourceTree = "<group>"; };
 		1758A5F67FC9D68EF91A4F97 /* 524.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 524.words.json; sourceTree = "<group>"; };
 		176725E8DD64CCCB431529D7 /* 200.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 200.words.json; sourceTree = "<group>"; };
@@ -2885,6 +2920,7 @@
 		4DC5BA6C43B5AD045C77C7FE /* 405.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 405.words.json; sourceTree = "<group>"; };
 		4DC71DE6CF6C00BAF22CA6FD /* 159.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 159.words.json; sourceTree = "<group>"; };
 		4E2AF48E086CCF3AFA50FA0C /* 547.qvp */ = {isa = PBXFileReference; path = 547.qvp; sourceTree = "<group>"; };
+		4E6A04F99392E1B435DD9AA1 /* QuranRecordingWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = QuranRecordingWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4EB3FCFC501FDACB1446C758 /* 538.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 538.words.json; sourceTree = "<group>"; };
 		4ED5727658E2A53A3001ED50 /* 258.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 258.words.json; sourceTree = "<group>"; };
 		4EE4E0350E2AB152E7D9ABA6 /* 312.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 312.words.json; sourceTree = "<group>"; };
@@ -2973,6 +3009,7 @@
 		5E65A1DB6D2B0A535C9D70FC /* 073.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 073.words.json; sourceTree = "<group>"; };
 		5E8D1879734EFCAF5AFE967F /* 102.qvp */ = {isa = PBXFileReference; path = 102.qvp; sourceTree = "<group>"; };
 		5F39E54C55C0D5215CFCC055 /* 322.qvp */ = {isa = PBXFileReference; path = 322.qvp; sourceTree = "<group>"; };
+		6005FBFF9D62686E465EDF1A /* QuranIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = QuranIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		603140257BA9709884A84316 /* 409.qvp */ = {isa = PBXFileReference; path = 409.qvp; sourceTree = "<group>"; };
 		6046BEE1484AA5037919DF60 /* 502.qvp */ = {isa = PBXFileReference; path = 502.qvp; sourceTree = "<group>"; };
 		6054D9BD8173D65D1F3FD3D7 /* 435.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 435.words.json; sourceTree = "<group>"; };
@@ -3084,6 +3121,7 @@
 		733F98F1C3C73664EDAEA5D4 /* 573.qvp */ = {isa = PBXFileReference; path = 573.qvp; sourceTree = "<group>"; };
 		7394FE357097B4B6E11A4FAE /* 108.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 108.words.json; sourceTree = "<group>"; };
 		73FB07E1D2B5681F8FCDA9E4 /* 443.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 443.words.json; sourceTree = "<group>"; };
+		7429B3250BBC9E873AD78672 /* QuranReaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranReaderUITests.swift; sourceTree = "<group>"; };
 		744E3F90B46F89B6F4073DE4 /* 552.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 552.words.json; sourceTree = "<group>"; };
 		74540798C53C07C30D116437 /* 567.qvp */ = {isa = PBXFileReference; path = 567.qvp; sourceTree = "<group>"; };
 		74C32CB65CAEBC96CB8FDFF5 /* 411.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 411.words.json; sourceTree = "<group>"; };
@@ -3101,6 +3139,7 @@
 		78C75AFC8EF962879FFBB788 /* 069.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 069.words.json; sourceTree = "<group>"; };
 		78CFB297B592D23218C8B935 /* 312.qvp */ = {isa = PBXFileReference; path = 312.qvp; sourceTree = "<group>"; };
 		78DA23897169A8B757F06750 /* 399.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 399.words.json; sourceTree = "<group>"; };
+		7901E7908F4D2178B8D92570 /* QuranSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranSettingsView.swift; sourceTree = "<group>"; };
 		79265E6E8C9F37F0F68040FA /* 407.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 407.words.json; sourceTree = "<group>"; };
 		793018E626F638414FE2B1EF /* 264.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 264.words.json; sourceTree = "<group>"; };
 		798AF7EC1E33E57A7A1A92D8 /* 548.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 548.words.json; sourceTree = "<group>"; };
@@ -3127,6 +3166,7 @@
 		7EBB06C24DA7FDA0382DF5C1 /* 234.qvp */ = {isa = PBXFileReference; path = 234.qvp; sourceTree = "<group>"; };
 		7ECDB3FCA09FDD98857E76AF /* 546.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 546.words.json; sourceTree = "<group>"; };
 		7ED246BDEACC12FE741D227F /* 049.qvp */ = {isa = PBXFileReference; path = 049.qvp; sourceTree = "<group>"; };
+		7EDCAFBBBC6DC724DC3CB6CF /* QuranRecordingAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranRecordingAttributes.swift; sourceTree = "<group>"; };
 		7F0140AA91402763CB6FA655 /* 379.qvp */ = {isa = PBXFileReference; path = 379.qvp; sourceTree = "<group>"; };
 		7F2304CD7D608775DC423950 /* QuranModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranModels.swift; sourceTree = "<group>"; };
 		7F9DDBE23F04EFC132811CF1 /* 493.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 493.words.json; sourceTree = "<group>"; };
@@ -3165,6 +3205,7 @@
 		86CFBEEC2B3432393C73EDE9 /* 563.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 563.words.json; sourceTree = "<group>"; };
 		8743F87965734C3E3C4C96A6 /* 208.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 208.words.json; sourceTree = "<group>"; };
 		878498124F9159433CC5827F /* 595.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 595.words.json; sourceTree = "<group>"; };
+		8826531D764B46EABBFC2024 /* QuranCoreImagePageCurl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranCoreImagePageCurl.swift; sourceTree = "<group>"; };
 		888EEB9E0FB42983B12DB11C /* MIT.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = MIT.txt; sourceTree = "<group>"; };
 		88EDC547448FB70DCC71B603 /* 029.qvp */ = {isa = PBXFileReference; path = 029.qvp; sourceTree = "<group>"; };
 		891C814C8DF61C4D1337A524 /* 454.qvp */ = {isa = PBXFileReference; path = 454.qvp; sourceTree = "<group>"; };
@@ -3204,6 +3245,7 @@
 		8F5AC3340247EFD1247802BA /* 357.qvp */ = {isa = PBXFileReference; path = 357.qvp; sourceTree = "<group>"; };
 		8FBF8E076A28C3029A8757BD /* 024.qvp */ = {isa = PBXFileReference; path = 024.qvp; sourceTree = "<group>"; };
 		8FCF407DCC7353283B5DE522 /* 306.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 306.words.json; sourceTree = "<group>"; };
+		8FF6421844C08E9AE7857AD8 /* ProductivitySyncKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProductivitySyncKit; path = ../../packages/ProductivitySyncKit; sourceTree = SOURCE_ROOT; };
 		8FFCACD4D83A8A616B142B34 /* 291.qvp */ = {isa = PBXFileReference; path = 291.qvp; sourceTree = "<group>"; };
 		90B1EDCA1975496E12950156 /* 568.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 568.words.json; sourceTree = "<group>"; };
 		90C5C3D68045A74D9BDC6E3A /* 347.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 347.words.json; sourceTree = "<group>"; };
@@ -3408,7 +3450,6 @@
 		BAFC1D5352D0C35ECE7A8AED /* 136.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 136.words.json; sourceTree = "<group>"; };
 		BB05B4D5A0AFF86F4DABD941 /* 266.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 266.words.json; sourceTree = "<group>"; };
 		BBB594BAA8814C351ACA5BEC /* 061.qvp */ = {isa = PBXFileReference; path = 061.qvp; sourceTree = "<group>"; };
-		BBD02B8C6C1169626651EB69 /* ProductivityCloudKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ProductivityCloudKit; path = ../../packages/ProductivityCloudKit; sourceTree = SOURCE_ROOT; };
 		BC056BC8CA3761C4DE9E5954 /* 558.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 558.words.json; sourceTree = "<group>"; };
 		BC2071AD1BF6D052734B338A /* 185.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 185.words.json; sourceTree = "<group>"; };
 		BC5D178D858C428E38545B52 /* 080.qvp */ = {isa = PBXFileReference; path = 080.qvp; sourceTree = "<group>"; };
@@ -3704,6 +3745,7 @@
 		F78A6026714B944F62BD1B2C /* 130.qvp */ = {isa = PBXFileReference; path = 130.qvp; sourceTree = "<group>"; };
 		F795C9AF204D86D3047CEB3E /* 007.qvp */ = {isa = PBXFileReference; path = 007.qvp; sourceTree = "<group>"; };
 		F8672F46880C7F264AD75BB4 /* 111.qvp */ = {isa = PBXFileReference; path = 111.qvp; sourceTree = "<group>"; };
+		F89CE8FF78CBF3F3117D30AE /* QuranDeviceSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranDeviceSync.swift; sourceTree = "<group>"; };
 		F8CA2DAFE5BE7C9E62F65532 /* 179.qvp */ = {isa = PBXFileReference; path = 179.qvp; sourceTree = "<group>"; };
 		F8FB5AB8D198CF9F5A923883 /* 215.qvp */ = {isa = PBXFileReference; path = 215.qvp; sourceTree = "<group>"; };
 		F914A454C9FCB68EFB85EC83 /* 139.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 139.words.json; sourceTree = "<group>"; };
@@ -3745,10 +3787,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				AF8A3F84AED978F88DA5201F /* AVFoundation.framework in Frameworks */,
-				8DC656ABD68B244D28720169 /* CloudKit.framework in Frameworks */,
 				E03ED47CB7A97D82E4CB71CD /* QvpKit in Frameworks */,
-				F953EBC697E76661D01DA447 /* ProductivityCloudKit in Frameworks */,
-				16C9B43BBF294655182C6B00 /* ProductivityRoutineKit in Frameworks */,
+				F953EBC697E76661D01DA447 /* ProductivityRoutineKit in Frameworks */,
+				16C9B43BBF294655182C6B00 /* ProductivitySyncKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3757,10 +3798,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				13ECBCF5F9E5F156ED00BE71 /* AVFoundation.framework in Frameworks */,
-				B002AC42487A3EFF5DEC45B9 /* CloudKit.framework in Frameworks */,
 				655CC42A6DF02024FEB02922 /* QvpKit in Frameworks */,
-				21449FBA480DD1EEBB7580C6 /* ProductivityCloudKit in Frameworks */,
-				E536C4786185D707FBBE9707 /* ProductivityRoutineKit in Frameworks */,
+				21449FBA480DD1EEBB7580C6 /* ProductivityRoutineKit in Frameworks */,
+				E536C4786185D707FBBE9707 /* ProductivitySyncKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3770,10 +3810,18 @@
 		16A3E43C3B80BBA0E682B013 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				BBD02B8C6C1169626651EB69 /* ProductivityCloudKit */,
 				FB86603B2CF2AED2D4EA8F99 /* ProductivityRoutineKit */,
+				8FF6421844C08E9AE7857AD8 /* ProductivitySyncKit */,
 			);
 			name = Packages;
+			sourceTree = "<group>";
+		};
+		18A4FE17B9D85914DF73B403 /* RecordingWidget */ = {
+			isa = PBXGroup;
+			children = (
+				057A4396A4651A2DC26C94CD /* QuranRecordingWidget.swift */,
+			);
+			path = RecordingWidget;
 			sourceTree = "<group>";
 		};
 		18D7475BC0C5C6CAD5471864 /* Products */ = {
@@ -3782,6 +3830,8 @@
 				BF7B909BB3BCFDDB67895892 /* Quran.app */,
 				2A3F73FB7C2C00E5F68EDCB9 /* QuranIOS.app */,
 				3347FF56BA7D99B9C9F55BA8 /* QuranIOSTests.xctest */,
+				6005FBFF9D62686E465EDF1A /* QuranIOSUITests.xctest */,
+				4E6A04F99392E1B435DD9AA1 /* QuranRecordingWidget.appex */,
 				616C612DC1514E8766019DD3 /* QuranTests.xctest */,
 			);
 			name = Products;
@@ -3790,13 +3840,14 @@
 		1B3D34354AAF15609A99E6BD /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				12FC66C2DA585FA6F1F8595B /* QuranCloudSync.swift */,
 				7B2F04877777AB2E482D575B /* QuranCommands.swift */,
 				5013AAA40491B40F5743CDCA /* QuranContentRepository.swift */,
+				F89CE8FF78CBF3F3117D30AE /* QuranDeviceSync.swift */,
 				7F2304CD7D608775DC423950 /* QuranModels.swift */,
 				D24A4CBFD8617F6E735793C3 /* QuranReaderModel.swift */,
 				E71A3593A3B69AE23EB341BE /* QuranReaderView.swift */,
 				38A396E558EF6763907618C9 /* QuranRoutineProvider.swift */,
+				7901E7908F4D2178B8D92570 /* QuranSettingsView.swift */,
 				3FE6E2EC96C27CDB5B2C6E51 /* QuranStorage.swift */,
 				CD08C7AB4DB558CA57A42260 /* RecitationAudioService.swift */,
 				B30AD05B7CA092309E2936B3 /* ReferenceAudioProvider.swift */,
@@ -5027,6 +5078,14 @@
 			path = QuranData;
 			sourceTree = "<group>";
 		};
+		254190740B6A0AD4F76AC53C /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				7429B3250BBC9E873AD78672 /* QuranReaderUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
 		3368B4274361D0CA98734549 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -5050,7 +5109,6 @@
 			isa = PBXGroup;
 			children = (
 				9E88DDB72141E266D96D3A05 /* AVFoundation.framework */,
-				0E28DAB5FE6BA9C498899BA5 /* CloudKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -5062,6 +5120,7 @@
 				3368B4274361D0CA98734549 /* Resources */,
 				D093F70441137B2EF3DAFBCD /* Sources */,
 				C1AD60BD1E85C9129372E110 /* Tests */,
+				254190740B6A0AD4F76AC53C /* UITests */,
 				4982B3F20EE1702CC6C368A1 /* Frameworks */,
 				18D7475BC0C5C6CAD5471864 /* Products */,
 			);
@@ -5071,8 +5130,11 @@
 			isa = PBXGroup;
 			children = (
 				EE073453C8EB4D0BFB73EE66 /* Info.plist */,
+				8826531D764B46EABBFC2024 /* QuranCoreImagePageCurl.swift */,
 				25A76F9443F7676B4C55336A /* QuranIOS.entitlements */,
 				F42F3395328BECCC75B1AEF0 /* QuranIOSApp.swift */,
+				168476C5FC17877F898AAC60 /* QuranRecordingActivity.swift */,
+				7EDCAFBBBC6DC724DC3CB6CF /* QuranRecordingAttributes.swift */,
 			);
 			path = iOS;
 			sourceTree = "<group>";
@@ -5090,6 +5152,7 @@
 			children = (
 				9E58BC0B89CB98EAE9872C88 /* iOS */,
 				44CE0F382722FD3B7B5F21FE /* macOS */,
+				18A4FE17B9D85914DF73B403 /* RecordingWidget */,
 				1B3D34354AAF15609A99E6BD /* Shared */,
 			);
 			path = Sources;
@@ -5098,6 +5161,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0CB3F881730916DD99AF04DC /* QuranIOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD14B01CC9576A1A3175CEB5 /* Build configuration list for PBXNativeTarget "QuranIOSUITests" */;
+			buildPhases = (
+				FC7C367BD45BF489A0F2F00B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2B1A57801804535415C60E22 /* PBXTargetDependency */,
+			);
+			name = QuranIOSUITests;
+			packageProductDependencies = (
+			);
+			productName = QuranIOSUITests;
+			productReference = 6005FBFF9D62686E465EDF1A /* QuranIOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		43C6D95A659052EAC2C91295 /* QuranIOSTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 33D9713093E71B03FE2EC5EB /* Build configuration list for PBXNativeTarget "QuranIOSTests" */;
@@ -5123,16 +5204,18 @@
 				489A429C87548BAAE5F48CF2 /* Sources */,
 				F2310A2C605FB0290274873A /* Resources */,
 				0AAD173AA5EAFBE33D66508E /* Frameworks */,
+				4DD25719FA8A177C7E2B1789 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				22DEECC28FB544DF8374B8E0 /* PBXTargetDependency */,
 			);
 			name = QuranIOS;
 			packageProductDependencies = (
 				BDF285B8752E294DC0CE5B8A /* QvpKit */,
-				760972F49DD23F998E36FCF9 /* ProductivityCloudKit */,
 				E65E7E51CFB78D97C28617D4 /* ProductivityRoutineKit */,
+				F9D962DBFF12E2FE72638968 /* ProductivitySyncKit */,
 			);
 			productName = QuranIOS;
 			productReference = 2A3F73FB7C2C00E5F68EDCB9 /* QuranIOS.app */;
@@ -5153,12 +5236,29 @@
 			name = Quran;
 			packageProductDependencies = (
 				3D2AEC8CFEB066EF7C24EBAF /* QvpKit */,
-				F20A86E29963A76BD6247229 /* ProductivityCloudKit */,
 				A9C45F69B3D71CEBD799B886 /* ProductivityRoutineKit */,
+				891E6A28787E51A1CE5DC567 /* ProductivitySyncKit */,
 			);
 			productName = Quran;
 			productReference = BF7B909BB3BCFDDB67895892 /* Quran.app */;
 			productType = "com.apple.product-type.application";
+		};
+		EE0225564EB4E5A3E6046F72 /* QuranRecordingWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FB44360C6DE963E0FFF273A4 /* Build configuration list for PBXNativeTarget "QuranRecordingWidget" */;
+			buildPhases = (
+				D5E658B5620C828927719D2C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuranRecordingWidget;
+			packageProductDependencies = (
+			);
+			productName = QuranRecordingWidget;
+			productReference = 4E6A04F99392E1B435DD9AA1 /* QuranRecordingWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		F8A08F1BB8C6C93242F3EAC9 /* QuranTests */ = {
 			isa = PBXNativeTarget;
@@ -5187,6 +5287,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					0CB3F881730916DD99AF04DC = {
+						DevelopmentTeam = A44TG8C84Y;
+						TestTargetID = 5E28CFAFB7FA136900DD6F96;
+					};
 					43C6D95A659052EAC2C91295 = {
 						DevelopmentTeam = A44TG8C84Y;
 					};
@@ -5197,6 +5301,9 @@
 					830A6E5CF8839F23E177B8D3 = {
 						DevelopmentTeam = A44TG8C84Y;
 						ProvisioningStyle = Automatic;
+					};
+					EE0225564EB4E5A3E6046F72 = {
+						DevelopmentTeam = A44TG8C84Y;
 					};
 					F8A08F1BB8C6C93242F3EAC9 = {
 						DevelopmentTeam = A44TG8C84Y;
@@ -5214,8 +5321,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				BCAC0FA69B985B75601EDB8C /* XCRemoteSwiftPackageReference "quran-engine" */,
-				941DE645BD9826BA6FD12978 /* XCLocalSwiftPackageReference "../../packages/ProductivityCloudKit" */,
 				AC301B96556AB914596FEB3E /* XCLocalSwiftPackageReference "../../packages/ProductivityRoutineKit" */,
+				21BCC4D8B520765B55EFB06E /* XCLocalSwiftPackageReference "../../packages/ProductivitySyncKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 18D7475BC0C5C6CAD5471864 /* Products */;
@@ -5225,7 +5332,9 @@
 				830A6E5CF8839F23E177B8D3 /* Quran */,
 				F8A08F1BB8C6C93242F3EAC9 /* QuranTests */,
 				5E28CFAFB7FA136900DD6F96 /* QuranIOS */,
+				EE0225564EB4E5A3E6046F72 /* QuranRecordingWidget */,
 				43C6D95A659052EAC2C91295 /* QuranIOSTests */,
+				0CB3F881730916DD99AF04DC /* QuranIOSUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -7686,17 +7795,30 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				65CE9E431D2E24080B7C8C91 /* QuranCloudSync.swift in Sources */,
 				016F49833CF161EEBDADDF27 /* QuranCommands.swift in Sources */,
 				21A8C1E74151A194626D9737 /* QuranContentRepository.swift in Sources */,
+				30FC47604DF340CA8F5598E7 /* QuranCoreImagePageCurl.swift in Sources */,
+				59608498D8671310DF6C6921 /* QuranDeviceSync.swift in Sources */,
 				EF5855DC9670F146710B693D /* QuranIOSApp.swift in Sources */,
 				9E27337E4C014322AD4026A8 /* QuranModels.swift in Sources */,
 				9719214A85DB41F0664B91F6 /* QuranReaderModel.swift in Sources */,
 				FAB1A6FB51647ACF54F08377 /* QuranReaderView.swift in Sources */,
+				1AD77961D13BB03739B28930 /* QuranRecordingActivity.swift in Sources */,
+				444AA46D79A97DD33790902B /* QuranRecordingAttributes.swift in Sources */,
 				3F22FD01D5014CBAD7A110E0 /* QuranRoutineProvider.swift in Sources */,
+				F532895C6D103B78E221B8CE /* QuranSettingsView.swift in Sources */,
 				D535C4E309000C1B51275348 /* QuranStorage.swift in Sources */,
 				C576A877C8C1EE1ACD3C05DC /* RecitationAudioService.swift in Sources */,
 				0FEF9BE52F868B90BC3E2A39 /* ReferenceAudioProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5E658B5620C828927719D2C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D6935AC7222BE1B1A8EED023 /* QuranRecordingAttributes.swift in Sources */,
+				C6221BBB80032CDEAA9C58EA /* QuranRecordingWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7713,13 +7835,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B9279ABDA82D491F8819F6B /* QuranApp.swift in Sources */,
-				56C0FE2D47EB78F690E4B011 /* QuranCloudSync.swift in Sources */,
 				1B6C4892533D3AB0CED12160 /* QuranCommands.swift in Sources */,
 				CA1E7B4D3F9FD3D3CD9DAB99 /* QuranContentRepository.swift in Sources */,
+				E8558D484CC8A419E5A84F5C /* QuranDeviceSync.swift in Sources */,
 				B18AFD6C67DE4CF68BCFABBB /* QuranModels.swift in Sources */,
 				7A562EEC8FE1065C7A602A9A /* QuranReaderModel.swift in Sources */,
 				DA72210DB0C74A766F14C002 /* QuranReaderView.swift in Sources */,
 				A24B4E1D5F49F798F025F6E6 /* QuranRoutineProvider.swift in Sources */,
+				FFE3EA45A3888DDD1299626C /* QuranSettingsView.swift in Sources */,
 				D29578E4D77F21E7337A804E /* QuranStorage.swift in Sources */,
 				9CD219495FD25BDDA7AD2B72 /* RecitationAudioService.swift in Sources */,
 				4E749A79BE0ED1D5C218B73E /* ReferenceAudioProvider.swift in Sources */,
@@ -7734,9 +7857,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FC7C367BD45BF489A0F2F00B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77A87BDB46F77CCC365AAF6A /* QuranReaderUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		22DEECC28FB544DF8374B8E0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE0225564EB4E5A3E6046F72 /* QuranRecordingWidget */;
+			targetProxy = 44696655D8773B9C63442822 /* PBXContainerItemProxy */;
+		};
+		2B1A57801804535415C60E22 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5E28CFAFB7FA136900DD6F96 /* QuranIOS */;
+			targetProxy = 4AEA7A0A94E0840947AC01D8 /* PBXContainerItemProxy */;
+		};
 		E314A53209C6EE65AD12C574 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 5E28CFAFB7FA136900DD6F96 /* QuranIOS */;
@@ -7750,6 +7891,24 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		02053C6795DC26397C16BC12 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = Sources/RecordingWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.productivitysuite.quran.ios.recording;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		0306DE48DA35F6002D1F7612 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -7787,6 +7946,24 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.productivitysuite.quran;
 				PRODUCT_NAME = Quran;
 				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		46E0252D83FE8C49579E22DD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.productivitysuite.quran.ios.ui-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = QuranIOS;
 			};
 			name = Debug;
 		};
@@ -7845,6 +8022,24 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.productivitysuite.quran.tests;
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Quran.app/Contents/MacOS/Quran";
+			};
+			name = Release;
+		};
+		7ABC750693C54732677B20F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.productivitysuite.quran.ios.ui-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = QuranIOS;
 			};
 			name = Release;
 		};
@@ -7934,6 +8129,24 @@
 				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
+		};
+		A113BDC0089700601CC3B015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = Sources/RecordingWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.productivitysuite.quran.ios.recording;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		B46D497BE7CD1B6D21D97782 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -8072,6 +8285,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		BD14B01CC9576A1A3175CEB5 /* Build configuration list for PBXNativeTarget "QuranIOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				46E0252D83FE8C49579E22DD /* Debug */,
+				7ABC750693C54732677B20F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		DD2C21087ED5ACC995E86BDF /* Build configuration list for PBXProject "Quran" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -8081,12 +8303,21 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		FB44360C6DE963E0FFF273A4 /* Build configuration list for PBXNativeTarget "QuranRecordingWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02053C6795DC26397C16BC12 /* Debug */,
+				A113BDC0089700601CC3B015 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		941DE645BD9826BA6FD12978 /* XCLocalSwiftPackageReference "../../packages/ProductivityCloudKit" */ = {
+		21BCC4D8B520765B55EFB06E /* XCLocalSwiftPackageReference "../../packages/ProductivitySyncKit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ../../packages/ProductivityCloudKit;
+			relativePath = ../../packages/ProductivitySyncKit;
 		};
 		AC301B96556AB914596FEB3E /* XCLocalSwiftPackageReference "../../packages/ProductivityRoutineKit" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -8111,9 +8342,9 @@
 			package = BCAC0FA69B985B75601EDB8C /* XCRemoteSwiftPackageReference "quran-engine" */;
 			productName = QvpKit;
 		};
-		760972F49DD23F998E36FCF9 /* ProductivityCloudKit */ = {
+		891E6A28787E51A1CE5DC567 /* ProductivitySyncKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = ProductivityCloudKit;
+			productName = ProductivitySyncKit;
 		};
 		A9C45F69B3D71CEBD799B886 /* ProductivityRoutineKit */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -8128,9 +8359,9 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = ProductivityRoutineKit;
 		};
-		F20A86E29963A76BD6247229 /* ProductivityCloudKit */ = {
+		F9D962DBFF12E2FE72638968 /* ProductivitySyncKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = ProductivityCloudKit;
+			productName = ProductivitySyncKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -28,6 +28,17 @@ struct QuranWordKey: Codable, Hashable, Comparable, Identifiable, Sendable, Cust
     }
 }
 
+struct QuranGlyphKey: Codable, Hashable, Comparable, Identifiable, Sendable {
+    var word: QuranWordKey
+    var pathOffset: Int
+
+    var id: String { "\(word.description):p\(pathOffset)" }
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.word == rhs.word ? lhs.pathOffset < rhs.pathOffset : lhs.word < rhs.word
+    }
+}
+
 struct AyahReference: Codable, Hashable, Comparable, Identifiable, Sendable, CustomStringConvertible {
     var surah: Int
     var ayah: Int
@@ -79,8 +90,16 @@ enum RecordingPhase: String, Codable, CaseIterable, Sendable {
     case idle
     case recording
     case paused
+    case awaitingSave
     case correction
     case completed
+}
+
+enum CorrectionBrushTool: String, CaseIterable, Identifiable, Sendable {
+    case mark
+    case erase
+
+    var id: String { rawValue }
 }
 
 struct AyahNote: Codable, Hashable, Identifiable, Sendable {
@@ -125,16 +144,38 @@ struct QuranMistakeRange: Codable, Hashable, Identifiable, Sendable {
     var id: UUID
     var range: QuranTextRange
     var createdAt: Date
+    /// Nil/empty means the complete word range. New correction-brush marks store exact
+    /// Quran Engine path offsets so a mistake can cover only part of a rendered word.
+    var glyphs: [QuranGlyphKey]?
 
-    init(id: UUID = UUID(), range: QuranTextRange, createdAt: Date = .now) {
+    init(id: UUID = UUID(), range: QuranTextRange, createdAt: Date = .now, glyphs: [QuranGlyphKey]? = nil) {
         self.id = id
         self.range = range
         self.createdAt = createdAt
+        self.glyphs = glyphs?.isEmpty == true ? nil : glyphs?.sorted()
     }
 
     func overlaps(_ other: QuranMistakeRange) -> Bool {
         range.start <= other.range.end && other.range.start <= range.end
     }
+
+    var isGlyphSpecific: Bool { glyphs?.isEmpty == false }
+}
+
+struct AyahAudioBoundary: Codable, Hashable, Identifiable, Sendable {
+    var ayah: AyahReference
+    var startTime: TimeInterval
+
+    var id: String { ayah.description }
+}
+
+struct AyahAudioSegment: Codable, Hashable, Identifiable, Sendable {
+    var ayah: AyahReference
+    var startTime: TimeInterval
+    var endTime: TimeInterval
+
+    var id: String { ayah.description }
+    var duration: TimeInterval { max(0, endTime - startTime) }
 }
 
 struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
@@ -144,6 +185,7 @@ struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
     var updatedAt: Date
     var archivedAt: Date?
     var range: QuranTextRange?
+    var startingAyah: AyahReference?
     var rangeLabel: String
     var ayahs: [AyahReference]
     var pageNumbers: [Int]
@@ -151,6 +193,10 @@ struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
     var originDeviceName: String
     var duration: TimeInterval
     var mistakeRanges: [QuranMistakeRange]
+    /// Start-only, ordered boundaries. Each ayah ends at the next boundary or recording end.
+    /// Optional fields keep version-two archives decodable without a destructive migration.
+    var ayahBoundaries: [AyahAudioBoundary]?
+    var waveformPeaks: [Double]?
 
     init(
         id: UUID = UUID(),
@@ -159,13 +205,16 @@ struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
         updatedAt: Date = .now,
         archivedAt: Date? = nil,
         range: QuranTextRange?,
+        startingAyah: AyahReference? = nil,
         rangeLabel: String,
         ayahs: [AyahReference],
         pageNumbers: [Int],
         audioFilename: String?,
         originDeviceName: String,
         duration: TimeInterval,
-        mistakeRanges: [QuranMistakeRange] = []
+        mistakeRanges: [QuranMistakeRange] = [],
+        ayahBoundaries: [AyahAudioBoundary]? = nil,
+        waveformPeaks: [Double]? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -173,6 +222,7 @@ struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
         self.updatedAt = updatedAt
         self.archivedAt = archivedAt
         self.range = range
+        self.startingAyah = startingAyah
         self.rangeLabel = rangeLabel
         self.ayahs = ayahs
         self.pageNumbers = pageNumbers
@@ -180,6 +230,23 @@ struct RecitationSession: Codable, Hashable, Identifiable, Sendable {
         self.originDeviceName = originDeviceName
         self.duration = duration
         self.mistakeRanges = mistakeRanges
+        self.ayahBoundaries = ayahBoundaries
+        self.waveformPeaks = waveformPeaks
+    }
+
+
+    var resolvedAyahBoundaries: [AyahAudioBoundary] { ayahBoundaries ?? [] }
+    var resolvedWaveformPeaks: [Double] { waveformPeaks ?? [] }
+    var audioSegments: [AyahAudioSegment] {
+        let ordered = resolvedAyahBoundaries.sorted { $0.startTime < $1.startTime }
+        return ordered.enumerated().map { index, boundary in
+            let endTime = index + 1 < ordered.count ? ordered[index + 1].startTime : duration
+            return AyahAudioSegment(
+                ayah: boundary.ayah,
+                startTime: boundary.startTime,
+                endTime: max(boundary.startTime, endTime)
+            )
+        }
     }
 }
 
@@ -194,6 +261,50 @@ struct AyahAssessment: Codable, Hashable, Identifiable, Sendable {
     var archivedAt: Date?
 
     var isPerfect: Bool { mistakeCount == 0 }
+}
+
+enum AyahMarkerKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case read
+    case memorized
+    case revision
+    case khatmah
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .read: "Read"
+        case .memorized: "Memorized"
+        case .revision: "Revision"
+        case .khatmah: "Khatmah"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .read: "book.fill"
+        case .memorized: "brain.head.profile.fill"
+        case .revision: "arrow.triangle.2.circlepath"
+        case .khatmah: "checkmark.seal.fill"
+        }
+    }
+}
+
+struct AyahMarker: Codable, Hashable, Identifiable, Sendable {
+    var ayah: AyahReference
+    var kind: AyahMarkerKind
+    var createdAt: Date
+    var updatedAt: Date
+    var archivedAt: Date?
+
+    var id: String { "\(ayah.description):\(kind.rawValue)" }
+
+    init(ayah: AyahReference, kind: AyahMarkerKind, createdAt: Date = .now, updatedAt: Date = .now) {
+        self.ayah = ayah
+        self.kind = kind
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
 }
 
 struct RecentReadingPosition: Codable, Hashable, Identifiable, Sendable {
@@ -262,10 +373,12 @@ struct QuranRangeAyah: Hashable, Sendable {
 }
 
 struct QuranStudyArchive: Codable, Sendable {
-    var version = 2
+    var version = 4
     var notes: [AyahNote] = []
     var bookmarks: [QuranBookmark] = []
+    var ayahMarkers: [AyahMarker] = []
     var sessions: [RecitationSession] = []
+    var pendingRecording: RecitationSession?
     var assessments: [AyahAssessment] = []
     var recentPositions: [RecentReadingPosition] = []
     var readingPage = 1
@@ -273,6 +386,30 @@ struct QuranStudyArchive: Codable, Sendable {
     var routineRevisionDate: String?
     var routineRevisionRange: QuranTextRange?
     var routineRevisionPage: Int?
+
+    init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case version, notes, bookmarks, ayahMarkers, sessions, pendingRecording, assessments, recentPositions
+        case readingPage, migratedLegacyRecordIDs, routineRevisionDate, routineRevisionRange, routineRevisionPage
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        notes = try container.decodeIfPresent([AyahNote].self, forKey: .notes) ?? []
+        bookmarks = try container.decodeIfPresent([QuranBookmark].self, forKey: .bookmarks) ?? []
+        ayahMarkers = try container.decodeIfPresent([AyahMarker].self, forKey: .ayahMarkers) ?? []
+        sessions = try container.decodeIfPresent([RecitationSession].self, forKey: .sessions) ?? []
+        pendingRecording = try container.decodeIfPresent(RecitationSession.self, forKey: .pendingRecording)
+        assessments = try container.decodeIfPresent([AyahAssessment].self, forKey: .assessments) ?? []
+        recentPositions = try container.decodeIfPresent([RecentReadingPosition].self, forKey: .recentPositions) ?? []
+        readingPage = try container.decodeIfPresent(Int.self, forKey: .readingPage) ?? 1
+        migratedLegacyRecordIDs = try container.decodeIfPresent(Set<UUID>.self, forKey: .migratedLegacyRecordIDs) ?? []
+        routineRevisionDate = try container.decodeIfPresent(String.self, forKey: .routineRevisionDate)
+        routineRevisionRange = try container.decodeIfPresent(QuranTextRange.self, forKey: .routineRevisionRange)
+        routineRevisionPage = try container.decodeIfPresent(Int.self, forKey: .routineRevisionPage)
+    }
 }
 
 // Version-one history is retained only for an idempotent migration into QuranStudyArchive.

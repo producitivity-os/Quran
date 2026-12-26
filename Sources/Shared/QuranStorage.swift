@@ -1,81 +1,51 @@
 import Foundation
-#if os(macOS)
-import Security
-#endif
 
 struct QuranStorage: Sendable {
-    static let appGroupID = "A44TG8C84Y.com.productivitysuite.shared"
-
     let rootURL: URL
     let recordingsURL: URL
     let referenceAudioCacheURL: URL
     let studyURL: URL
     let legacyHistoryURL: URL
-    let cloudStateURL: URL
     let usesAppGroup: Bool
 
     init(fileManager: FileManager = .default, fallbackRootURL: URL? = nil) throws {
         let rootURL: URL
-        let usesAppGroup: Bool
-        if Self.canUseAppGroup,
-           let container = fileManager.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupID) {
-            rootURL = container.appendingPathComponent("Quran", isDirectory: true)
-            usesAppGroup = true
+        if let fallbackRootURL {
+            rootURL = fallbackRootURL
         } else {
-            if let fallbackRootURL {
-                rootURL = fallbackRootURL
-            } else {
-                let support = try fileManager.url(
-                    for: .applicationSupportDirectory,
-                    in: .userDomainMask,
-                    appropriateFor: nil,
-                    create: true
-                )
-                rootURL = support.appendingPathComponent("Productivity OS/Quran", isDirectory: true)
-            }
-            usesAppGroup = false
+            let support = try fileManager.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+            rootURL = support.appendingPathComponent("Productivity OS/Quran", isDirectory: true)
         }
 
-        try self.init(rootURL: rootURL, usesAppGroup: usesAppGroup, fileManager: fileManager)
+        try self.init(rootURL: rootURL, fileManager: fileManager)
     }
 
     init(rootURL: URL, fileManager: FileManager = .default) throws {
-        try self.init(rootURL: rootURL, usesAppGroup: false, fileManager: fileManager)
-    }
-
-    private init(rootURL: URL, usesAppGroup: Bool, fileManager: FileManager) throws {
         self.rootURL = rootURL
-        self.usesAppGroup = usesAppGroup
+        usesAppGroup = false
         recordingsURL = rootURL.appendingPathComponent("Recordings", isDirectory: true)
         referenceAudioCacheURL = rootURL.appendingPathComponent("ReferenceAudioCache", isDirectory: true)
         studyURL = rootURL.appendingPathComponent("study-state.json")
         legacyHistoryURL = rootURL.appendingPathComponent("recitations.json")
-        cloudStateURL = rootURL.appendingPathComponent("CloudKit/state.json")
         try fileManager.createDirectory(at: recordingsURL, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: referenceAudioCacheURL, withIntermediateDirectories: true)
-        try fileManager.createDirectory(at: cloudStateURL.deletingLastPathComponent(), withIntermediateDirectories: true)
     }
 
     func recordingURL(filename: String) -> URL { recordingsURL.appendingPathComponent(filename) }
 
-    func referenceAudioURL(for ayah: AyahReference) -> URL {
-        referenceAudioCacheURL.appendingPathComponent(String(format: "%03d%03d.mp3", ayah.surah, ayah.ayah))
+    func syncRecordingURL(filename: String) -> URL? {
+        guard !filename.isEmpty, !filename.hasPrefix("."), !filename.contains("/"),
+              !filename.contains("\\") else { return nil }
+        return recordingURL(filename: filename)
     }
 
-    private static var canUseAppGroup: Bool {
-        #if os(macOS)
-        guard let task = SecTaskCreateFromSelf(nil),
-              let groups = SecTaskCopyValueForEntitlement(
-                  task,
-                  "com.apple.security.application-groups" as CFString,
-                  nil
-              ) as? [String] else {
-            return false
-        }
-        return groups.contains(appGroupID)
-        #else
-        return true
-        #endif
+    func referenceAudioURL(for ayah: AyahReference) -> URL {
+        referenceAudioCacheURL.appendingPathComponent(String(format: "%03d%03d.mp3", ayah.surah, ayah.ayah))
     }
 }
 
@@ -107,7 +77,12 @@ actor QuranStudyStore {
     }
 
     func save(_ archive: QuranStudyArchive) throws {
-        try encoder.encode(archive).write(to: storage.studyURL, options: .atomic)
+        #if os(iOS)
+        let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+        #else
+        let options: Data.WritingOptions = .atomic
+        #endif
+        try encoder.encode(archive).write(to: storage.studyURL, options: options)
     }
 
     private func migrateLegacyHistory(into input: QuranStudyArchive) throws -> QuranStudyArchive {

@@ -31,8 +31,22 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_quran-sync._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Quran uses the camera to scan the pairing QR code from Sync on your Mac.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Quran connects to Sync on your Mac over your local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Quran records your recitation so you can listen back and mark mistakes.</string>
+	<string>Quran records your recitation for review on your Mac.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

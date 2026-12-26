@@ -5,7 +5,7 @@ import SwiftUI
 @main
 struct QuranApp: App {
     @NSApplicationDelegateAdaptor(RoutineDockMenuApplicationDelegate.self) private var appDelegate
-    @State private var model = QuranReaderModel()
+    @State private var model: QuranReaderModel
 
     init() {
         let model = QuranReaderModel()
@@ -28,5 +28,10 @@ struct QuranApp: App {
         }
         .defaultSize(width: 720, height: 900)
         .commands { QuranCommands(model: model) }
+
+        Settings {
+            QuranSettingsView()
+                .environment(model)
+        }
     }
 }
