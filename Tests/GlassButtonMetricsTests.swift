@@ -1,6 +1,10 @@
 import CoreGraphics
 import XCTest
+#if os(iOS)
+@testable import QuranIOS
+#else
 @testable import Quran
+#endif
 
 final class GlassButtonMetricsTests: XCTestCase {
     func testDiameterBumpsRequestedSizeOnlySlightly() {
