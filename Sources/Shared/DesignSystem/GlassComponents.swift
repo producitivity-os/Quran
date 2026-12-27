@@ -14,6 +14,10 @@ enum GlassButtonMetrics {
         diameter(for: requestedSize) * glyphScale
     }
 
+    /// Native-style press expansion: the whole circular button and its glyph scale to 4/3
+    /// around its original centre while staying anchored in place during a drag.
+    static let pressedScale: CGFloat = 4.0 / 3.0
+
     /// Release-inside tolerance for the press-drag bubble, measured from the button's centre.
     static func isInsideReleaseBounds(translation: CGSize, diameter: CGFloat) -> Bool {
         hypot(translation.width, translation.height) <= diameter * 0.55
@@ -149,7 +153,7 @@ private struct GlassBubbleButtonBody: View {
     }
 
     private var pressScale: CGFloat {
-        pressState.isPressed && !reduceMotion ? 1.08 : 1
+        pressState.isPressed && !reduceMotion ? GlassButtonMetrics.pressedScale : 1
     }
 
     var body: some View {
@@ -161,15 +165,17 @@ private struct GlassBubbleButtonBody: View {
                 tint: tinted ? quranAccent : nil,
                 interactive: true
             )
+            // Match native interactive glass: the entire glass circle + glyph expands around
+            // the original centre but stays anchored in place while dragging, then springs back.
             .scaleEffect(pressScale)
-            .offset(pressState.translation)
-            .brightness(pressState.isPressed ? 0.11 : 0)
+            .brightness(pressState.isPressed ? 0.20 : 0)
             .shadow(
                 color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
                 radius: pressState.isPressed ? 16 : 10,
                 y: pressState.isPressed ? 8 : 4
             )
             .contentShape(Circle())
+            .zIndex(pressState.isPressed ? 1 : 0)
             .gesture(pressDragGesture)
             .focusable(isEnabled)
             .focused($isFocused)
@@ -186,7 +192,7 @@ private struct GlassBubbleButtonBody: View {
                 activate()
             }
             .animation(
-                reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72),
+                reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.68),
                 value: pressState.isPressed
             )
     }

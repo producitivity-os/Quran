@@ -23,6 +23,15 @@ final class GlassButtonMetricsTests: XCTestCase {
         XCTAssertLessThan(updatedGlyph, previousGlyph * 1.15)
     }
 
+    func testPressedBubbleMatchesNativeExpansionAndStaysUnderLimit() {
+        let diameter = GlassButtonMetrics.diameter(for: 46)
+        let pressedDiameter = diameter * GlassButtonMetrics.pressedScale
+
+        XCTAssertEqual(GlassButtonMetrics.pressedScale, 4.0 / 3.0, accuracy: 0.0001)
+        XCTAssertGreaterThan(pressedDiameter, diameter)
+        XCTAssertLessThanOrEqual(pressedDiameter, diameter * 1.5)
+    }
+
     func testReleaseInsideBoundsUsesOriginalButtonCircle() {
         let diameter = GlassButtonMetrics.diameter(for: 46)
 
