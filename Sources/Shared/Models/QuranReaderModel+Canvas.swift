@@ -11,6 +11,7 @@ import UIKit
 extension QuranReaderModel {
     func configure(_ page: QvpPage) {
         applyTheme(to: page)
+        hideEngineSurahHeaders(on: page)
         pageController.paperColor = paperColor
         configureCanvas(pageController)
         updateSelectionGestureAvailability()
@@ -58,6 +59,14 @@ extension QuranReaderModel {
             headers: inkColor,
             transitionMs: 0
         ))
+    }
+
+    /// Hide the engine-drawn surah header ink so the app-owned `SurahHeadersOverlay` draws
+    /// the ornamental banner in the same page row.
+    func hideEngineSurahHeaders(on page: QvpPage) {
+        for header in page.surahHeaders() where header.decoration >= 0 {
+            page.hide(.decorationIndex(header.decoration))
+        }
     }
 
     func updateSelectionGestureAvailability() {

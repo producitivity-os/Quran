@@ -34,6 +34,8 @@ This document maps the main views, components, pages, models, services, and util
 | `QuranRecitationBar` | `Sources/Shared/Features/Reader/Components/QuranRecitationBar.swift` | Persistent recitation player bar with play/pause and reciter name |
 | `ReciterSelectionView` | `Sources/Shared/Features/Reader/Components/ReciterSelectionView.swift` | Reciter selection sheet opened from the recitation bar |
 | `QuranPageSlider` | `Sources/Shared/Features/Reader/Components/QuranPageSlider.swift` | Glass page-number drag scrubber with live destination preview |
+| `SurahHeadersOverlay` / `SurahBannerView` | `Sources/Shared/Features/Reader/Components/SurahBannerView.swift` | App-owned ornamental surah banners placed at engine-reported surah header rows |
+| `SurahBannerStyle` | `Sources/Shared/DesignSystem/SurahBannerStyle.swift` | Central banner sizing, border, opacity, and title formatting constants |
 | `ReaderPlaybackDock` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Recording/correction playback dock wrapper |
 | `IdleControls` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Idle-state microphone control inside the playback dock |
 | `ReaderRecordingControls` components | `Sources/Shared/Features/Reader/Components/ReaderRecordingControls.swift` | `RecorderCard`, `RecordingDecisionControls`, `WaveformView` |

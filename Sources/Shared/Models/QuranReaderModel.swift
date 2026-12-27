@@ -322,6 +322,7 @@ final class QuranReaderModel {
         let controller = QvpCanvasController()
         configureCanvas(controller)
         applyTheme(to: page)
+        hideEngineSurahHeaders(on: page)
         controller.paperColor = paperColor
         controller.selectionEnabled = false
         controller.page = page

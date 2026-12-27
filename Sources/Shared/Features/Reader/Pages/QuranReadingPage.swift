@@ -128,25 +128,21 @@ struct QuranReadingPage: View {
 
     @ViewBuilder
     private func pageCanvas(_ controller: QvpCanvasController, number: Int, interactive: Bool) -> some View {
-        if interactive {
+        ZStack(alignment: .topLeading) {
             QvpPageCanvas(controller: controller)
-                .opacity(model.shouldMaskWords ? 0 : 1)
-                .allowsHitTesting(!model.shouldMaskWords)
-                .accessibilityHidden(model.shouldMaskWords)
-                .accessibilityLabel("Quran page \(number) of 604")
-                .highPriorityGesture(
-                    DragGesture(minimumDistance: 4, coordinateSpace: .local)
-                        .onChanged { model.updateCorrectionBrush(at: $0.location) }
-                        .onEnded { _ in model.endCorrectionBrush() },
-                    including: model.recordingPhase == .correction && model.correctionBrushTool != nil ? .all : .none
-                )
-                .contextMenu { selectionMenu }
-        } else {
-            QvpPageCanvas(controller: controller)
-                .opacity(model.shouldMaskWords ? 0 : 1)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            SurahHeadersOverlay(controller: controller)
         }
+        .opacity(model.shouldMaskWords ? 0 : 1)
+        .allowsHitTesting(interactive && !model.shouldMaskWords)
+        .accessibilityHidden(!interactive || model.shouldMaskWords)
+        .accessibilityLabel(interactive ? "Quran page \(number) of 604" : "")
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 4, coordinateSpace: .local)
+                .onChanged { model.updateCorrectionBrush(at: $0.location) }
+                .onEnded { _ in model.endCorrectionBrush() },
+            including: interactive && model.recordingPhase == .correction && model.correctionBrushTool != nil ? .all : .none
+        )
+        .contextMenu { if interactive { selectionMenu } }
     }
 
     @ViewBuilder
