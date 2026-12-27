@@ -544,6 +544,7 @@
 		31379CA94EA55A723E5AA3C5 /* 132.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 6C03B5CC41A7FE217F354F3D /* 132.words.json */; };
 		314C8959DBA22AAF49325413 /* 203.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 85B1DB36964E1E33018A3DB1 /* 203.qvp */; };
 		31592A6F68DFAA9A1111A701 /* 317.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B9C22F0244B9D52A5470DFDB /* 317.qvp */; };
+		31755C83FBB75C51D3677F98 /* GlassButtonMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52C617929709E7054931733 /* GlassButtonMetricsTests.swift */; };
 		317A8DF7D5A7D036FF536637 /* 110.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 5C16BFAE92F05C07A7B81ECD /* 110.qvp */; };
 		31A4678FB3FECBE94CDCF1ED /* 554.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 3A3E57AA96EB31046432BD52 /* 554.words.json */; };
 		31A8CB9EC2E7D7B5FE697200 /* 557.qvp in Resources */ = {isa = PBXBuildFile; fileRef = BEBC5ADD22A7975CAB6077B2 /* 557.qvp */; };
@@ -2233,6 +2234,7 @@
 		DE027E1EE3F5C4F42F973141 /* 251.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 2AEF493725D28CEBF8EC3D01 /* 251.words.json */; };
 		DE03A4FD983E6DC452CF1A0A /* 472.words.json in Resources */ = {isa = PBXBuildFile; fileRef = AB39869A0DE4614FC27818D4 /* 472.words.json */; };
 		DE0B629418AAA92CBDA05D42 /* 368.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 6389D0667BE38501CCC44F7D /* 368.words.json */; };
+		DE3C2B9D105F49F4C024B9D9 /* GlassButtonMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52C617929709E7054931733 /* GlassButtonMetricsTests.swift */; };
 		DE4793FC5EB55CC27A2D6D5E /* 156.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 0FF5CE5E6D18752BDFCA7D6B /* 156.qvp */; };
 		DE68BC7D43275ED87281E750 /* 509.qvp in Resources */ = {isa = PBXBuildFile; fileRef = EDCB11A1EED8D26AEE54D88D /* 509.qvp */; };
 		DE798A09F76CA009997DAA94 /* 428.words.json in Resources */ = {isa = PBXBuildFile; fileRef = CA76D6DC1B276D4464FFDC2B /* 428.words.json */; };
@@ -3593,6 +3595,7 @@
 		C46621E4F709999D35F395F6 /* 212.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 212.words.json; sourceTree = "<group>"; };
 		C46C1B4B182740F32EBCCE9A /* 512.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 512.words.json; sourceTree = "<group>"; };
 		C48F9E183CB604E82B5B7C34 /* 177.qvp */ = {isa = PBXFileReference; path = 177.qvp; sourceTree = "<group>"; };
+		C52C617929709E7054931733 /* GlassButtonMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassButtonMetricsTests.swift; sourceTree = "<group>"; };
 		C54C3FEAFAAF400942E22E08 /* 292.qvp */ = {isa = PBXFileReference; path = 292.qvp; sourceTree = "<group>"; };
 		C5523BC6FA892696E814F122 /* 298.qvp */ = {isa = PBXFileReference; path = 298.qvp; sourceTree = "<group>"; };
 		C5A3EED54256463926F88594 /* 300.qvp */ = {isa = PBXFileReference; path = 300.qvp; sourceTree = "<group>"; };
@@ -5358,6 +5361,7 @@
 		C1AD60BD1E85C9129372E110 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				C52C617929709E7054931733 /* GlassButtonMetricsTests.swift */,
 				1161D2583F727D516ACBA6AF /* QuranStorageTests.swift */,
 			);
 			path = Tests;
@@ -8117,6 +8121,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				31755C83FBB75C51D3677F98 /* GlassButtonMetricsTests.swift in Sources */,
 				9496E169BF59C7472558C5EA /* QuranStorageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -8175,6 +8180,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE3C2B9D105F49F4C024B9D9 /* GlassButtonMetricsTests.swift in Sources */,
 				CCE0C5B735ED4CAEE7D8929B /* QuranStorageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

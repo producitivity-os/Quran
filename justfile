@@ -11,14 +11,18 @@ clean:
 generate:
     xcodegen generate
 
+# Pre-resolve SwiftPM packages with visible progress and timing.
+resolve-packages: generate
+    ../../tools/apple-app.sh resolve-packages "$PWD" Quran Quran com.productivitysuite.quran.ios
+
 build-macos: generate
-    xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build CODE_SIGNING_ALLOWED=NO
+    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 GIT_CONFIG_KEY_1=http.postBuffer GIT_CONFIG_VALUE_1=524288000 xcodebuild -verbose -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build CODE_SIGNING_ALLOWED=NO
 
 test-macos: generate
-    xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode test CODE_SIGNING_ALLOWED=NO
+    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 GIT_CONFIG_KEY_1=http.postBuffer GIT_CONFIG_VALUE_1=524288000 xcodebuild -verbose -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode test CODE_SIGNING_ALLOWED=NO
 
 build-macos-signed: generate
-    xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build
+    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 GIT_CONFIG_KEY_1=http.postBuffer GIT_CONFIG_VALUE_1=524288000 xcodebuild -verbose -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build
 
 run-macos: build-macos-signed
     ../../tools/apple-app.sh run-macos "$PWD" Quran com.productivitysuite.quran
@@ -27,7 +31,7 @@ install-macos: release-macos
     ../../tools/apple-app.sh install-macos "$PWD" Quran com.productivitysuite.quran
 
 release-macos: generate
-    xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Release -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build
+    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 GIT_CONFIG_KEY_1=http.postBuffer GIT_CONFIG_VALUE_1=524288000 xcodebuild -verbose -project Quran.xcodeproj -scheme Quran -configuration Release -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build
 
 # Boot and open Simulator.app without building (override with IOS_SIMULATOR_NAME).
 setup-sim: generate
@@ -55,7 +59,7 @@ sim: run-sim
 build-device: generate
     ../../tools/apple-app.sh build-device "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
 
-install-device: generate
+install-ios: generate
     ../../tools/apple-app.sh install-device "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
 
 run-device: generate
@@ -79,6 +83,6 @@ run target="macos":
     @case "{{target}}" in macos) just run-macos ;; ios) just run-device ;; *) echo "target must be macos or ios" >&2; exit 2 ;; esac
 
 install target="macos":
-    @case "{{target}}" in macos) just install-macos ;; ios) just install-device ;; *) echo "target must be macos or ios" >&2; exit 2 ;; esac
+    @case "{{target}}" in macos) just install-macos ;; ios) just install-ios ;; *) echo "target must be macos or ios" >&2; exit 2 ;; esac
 
 release: release-macos

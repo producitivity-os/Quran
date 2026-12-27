@@ -9,7 +9,7 @@ Use `just` recipes from this directory. Every recipe regenerates the Xcode proje
 - `just test-macos` — macOS unit tests (`QuranTests` only; scheme also builds `QuranTests`).
 - `just test-sim` — builds/boots an iPhone simulator via `../../tools/apple-app.sh`, runs `QuranIOSTests` and `QuranIOSUITests` (UI test needs the simulator and bundled data).
 - `just build-macos`, `just run-macos` (signed), `just build-sim`, `just run-sim`, `just release`, `just install-macos`.
-- Device builds (`build-device`, `run-device`, `install-device`) need a USB iPhone; override selection with `IOS_SIMULATOR_NAME`, `IOS_DEVICE_ID`, `APPLE_TEAM_ID`.
+- Device builds (`build-device`, `run-device`, `install-ios`) need a USB iPhone; override selection with `IOS_SIMULATOR_NAME`, `IOS_DEVICE_ID`, `APPLE_TEAM_ID`. Use `just install` / `just install macos` for macOS and `just install ios` for the USB iPhone.
 - Single test: run `just generate`, then `xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Debug -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode test CODE_SIGNING_ALLOWED=NO -only-testing:QuranTests/QuranStorageTests/<testName>`.
 
 ## Gotchas
