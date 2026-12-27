@@ -14,9 +14,27 @@ enum GlassButtonMetrics {
         diameter(for: requestedSize) * glyphScale
     }
 
+    /// Maximum overall bubble width while dragging, as a multiple of the button's diameter.
+    static let maxBubbleDiameterScale: CGFloat = 1.5
+
     /// Release-inside tolerance for the press-drag bubble, measured from the button's centre.
     static func isInsideReleaseBounds(translation: CGSize, diameter: CGFloat) -> Bool {
         hypot(translation.width, translation.height) <= diameter * 0.55
+    }
+
+    /// Limits the drag-following bubble expansion to 1.5× the button's diameter in the drag
+    /// direction. The direction is preserved while the magnitude is clamped.
+    static func cappedBubbleTranslation(
+        _ translation: CGSize,
+        diameter: CGFloat,
+        pressedDiameter: CGFloat
+    ) -> CGSize {
+        let distance = hypot(translation.width, translation.height)
+        guard distance > 0 else { return .zero }
+        let maxExpansion = max(diameter * maxBubbleDiameterScale - pressedDiameter, 0)
+        let cappedDistance = min(distance, maxExpansion)
+        let scale = cappedDistance / distance
+        return CGSize(width: translation.width * scale, height: translation.height * scale)
     }
 }
 
@@ -152,12 +170,20 @@ private struct GlassBubbleButtonBody: View {
         diameter * (pressState.isPressed && !reduceMotion ? 1.08 : 1)
     }
 
+    private var cappedTranslation: CGSize {
+        GlassButtonMetrics.cappedBubbleTranslation(
+            pressState.translation,
+            diameter: diameter,
+            pressedDiameter: bubbleDiameter
+        )
+    }
+
     private var translationDistance: CGFloat {
-        hypot(pressState.translation.width, pressState.translation.height)
+        hypot(cappedTranslation.width, cappedTranslation.height)
     }
 
     private var translationAngle: Angle {
-        .radians(Double(atan2(pressState.translation.height, pressState.translation.width)))
+        .radians(Double(atan2(cappedTranslation.height, cappedTranslation.width)))
     }
 
     var body: some View {
@@ -182,8 +208,8 @@ private struct GlassBubbleButtonBody: View {
                 )
                 .rotationEffect(translationAngle)
                 .offset(
-                    x: pressState.translation.width / 2,
-                    y: pressState.translation.height / 2
+                    x: cappedTranslation.width / 2,
+                    y: cappedTranslation.height / 2
                 )
                 .shadow(
                     color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
