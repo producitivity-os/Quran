@@ -74,6 +74,8 @@ This document maps the main views, components, pages, models, services, and util
 | `RecitationsList` | `Sources/Shared/Features/Recitations/RecitationsList.swift` |
 | `RecitationHistoryView` | `Sources/Shared/Features/Recitations/RecitationHistoryView.swift` |
 | `QuranSettingsView` | `Sources/Shared/Features/Settings/QuranSettingsView.swift` |
+| `SettingsSidebarDrawer` | `Sources/Shared/Features/Settings/SettingsSidebarDrawer.swift` |
+| `SettingsIconTile` / `SettingsInfoRow` / `SettingsDetailRow` / `SettingsActionRow` | `Sources/Shared/Features/Settings/SettingsRows.swift` |
 
 ## Models
 

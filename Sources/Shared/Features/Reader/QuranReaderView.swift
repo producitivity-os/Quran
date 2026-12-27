@@ -46,6 +46,7 @@ struct QuranReaderView: View {
     @State private var sidebarDestination: QuranSidebarDestination? = .reader
     #if os(iOS)
     @State private var sidebarIsOpen = false
+    @State private var settingsDrawerIsOpen = false
     #else
     @State private var columnVisibility: NavigationSplitViewVisibility = .automatic
     #endif
@@ -84,8 +85,14 @@ struct QuranReaderView: View {
                 sidebarDestination = .reader
                 #if os(iOS)
                 sidebarIsOpen = false
+                settingsDrawerIsOpen = false
                 #endif
             }
+        }
+        .onChange(of: model.showsLocator) { _, shows in
+            #if os(iOS)
+            if shows { settingsDrawerIsOpen = false }
+            #endif
         }
         .alert("Quran", isPresented: Binding(
             get: { model.errorMessage != nil },
@@ -101,9 +108,17 @@ struct QuranReaderView: View {
     private var navigation: some View {
         #if os(iOS)
         detail
-            .accessibilityHidden(sidebarIsOpen)
+            .accessibilityHidden(sidebarIsOpen || settingsDrawerIsOpen)
             .overlay(alignment: .topLeading) {
                 if sidebarIsOpen { phoneSidebar }
+            }
+            .overlay {
+                SettingsSidebarDrawer(
+                    isOpen: settingsDrawerIsOpen,
+                    reduceMotion: reduceMotion
+                ) {
+                    settingsDrawerIsOpen = false
+                }
             }
         #else
         NavigationSplitView(columnVisibility: $columnVisibility) {
@@ -171,7 +186,15 @@ struct QuranReaderView: View {
     }
 
     private func toggleSidebar() {
+        settingsDrawerIsOpen = false
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) { sidebarIsOpen.toggle() }
+    }
+
+    private func toggleSettingsDrawer() {
+        if sidebarIsOpen {
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) { sidebarIsOpen = false }
+        }
+        settingsDrawerIsOpen.toggle()
     }
 
     private var phoneSidebar: some View {
@@ -191,8 +214,15 @@ struct QuranReaderView: View {
 
                     ForEach(QuranSidebarDestination.allCases, id: \.self) { destination in
                         Button {
-                            sidebarDestination = destination
-                            toggleSidebar()
+                            if destination == .settings {
+                                withAnimation(reduceMotion ? nil : .smooth(duration: 0.20)) {
+                                    sidebarIsOpen = false
+                                }
+                                settingsDrawerIsOpen = true
+                            } else {
+                                sidebarDestination = destination
+                                toggleSidebar()
+                            }
                         } label: {
                             Label(destination.title, systemImage: destination.symbol)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,7 +300,7 @@ struct QuranReaderView: View {
             .allowsHitTesting(false)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            QuranReaderTopBar(isSettingsOpen: sidebarIsOpen) { toggleSidebar() }
+            QuranReaderTopBar(isSettingsOpen: settingsDrawerIsOpen) { toggleSettingsDrawer() }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             QuranReaderBottomBar()
