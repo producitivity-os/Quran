@@ -20,6 +20,12 @@ struct QuranSettingsView: View {
             if let sync = model.deviceSync {
                 SuiteSyncPairingSection(status: sync.status, pair: sync.pairWithSync)
             }
+            #else
+            if let sync = model.deviceSync {
+                Section("Mac Sync") {
+                    LabeledContent("Status", value: sync.status)
+                }
+            }
             #endif
 
             Section("Reading") {

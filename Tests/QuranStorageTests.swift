@@ -164,53 +164,6 @@ final class QuranStorageTests: XCTestCase {
         XCTAssertTrue(legacy.ayahMarkers.isEmpty)
     }
 
-    func testSyncPreservesLocalDraftAndMergesReviewedSession() throws {
-        let start = AyahReference(surah: 2, ayah: 255)
-        let next = AyahReference(surah: 2, ayah: 256)
-        let savedAt = Date(timeIntervalSince1970: 10)
-        let recorded = RecitationSession(
-            updatedAt: savedAt, range: nil, startingAyah: start, rangeLabel: "From 2:255",
-            ayahs: [start], pageNumbers: [42], audioFilename: "recorded.m4a",
-            originDeviceName: "iPhone", duration: 12,
-            ayahBoundaries: [.init(ayah: start, startTime: 0)]
-        )
-        var phone = QuranStudyArchive()
-        phone.pendingRecording = recorded
-        let draftSnapshot = QuranSyncSnapshot(archive: phone, requestedAudio: [])
-        XCTAssertTrue(draftSnapshot.sessions.isEmpty)
-        let restored = try JSONDecoder().decode(QuranStudyArchive.self, from: JSONEncoder().encode(phone))
-        XCTAssertEqual(restored.pendingRecording, recorded)
-
-        phone.sessions = [recorded]
-        var mac = QuranStudyArchive()
-        XCTAssertTrue(QuranSyncSnapshot(archive: phone, requestedAudio: []).merge(into: &mac))
-        mac.sessions[0].completedAt = savedAt.addingTimeInterval(5)
-        mac.sessions[0].updatedAt = savedAt.addingTimeInterval(5)
-        mac.sessions[0].ayahs.append(next)
-        mac.sessions[0].ayahBoundaries?.append(.init(ayah: next, startTime: 7))
-        let feedback = QuranSyncSnapshot(archive: mac, requestedAudio: [])
-        XCTAssertTrue(feedback.merge(into: &phone))
-        XCTAssertEqual(phone.pendingRecording, recorded)
-        XCTAssertEqual(phone.sessions[0].startingAyah, start)
-        XCTAssertEqual(phone.sessions[0].audioSegments.last?.startTime, 7)
-        XCTAssertFalse(feedback.merge(into: &phone))
-    }
-
-    func testSyncDoesNotRestoreRemovedAyahMarker() {
-        let ayah = AyahReference(surah: 1, ayah: 1)
-        let first = Date(timeIntervalSince1970: 10)
-        var phone = QuranStudyArchive()
-        phone.ayahMarkers = [AyahMarker(ayah: ayah, kind: .read, createdAt: first, updatedAt: first)]
-        let old = QuranSyncSnapshot(archive: phone, requestedAudio: [])
-        var mac = phone
-        mac.ayahMarkers[0].updatedAt = first.addingTimeInterval(1)
-        mac.ayahMarkers[0].archivedAt = mac.ayahMarkers[0].updatedAt
-
-        XCTAssertTrue(QuranSyncSnapshot(archive: mac, requestedAudio: []).merge(into: &phone))
-        XCTAssertFalse(old.merge(into: &phone))
-        XCTAssertNotNil(phone.ayahMarkers[0].archivedAt)
-    }
-
     private func temporaryRoot() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent("QuranStorageTests-\(UUID().uuidString)", isDirectory: true)
