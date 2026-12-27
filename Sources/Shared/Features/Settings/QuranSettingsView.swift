@@ -9,11 +9,33 @@ struct QuranSettingsView: View {
     var isEmbedded = false
 
     var body: some View {
+        #if os(iOS)
+        if isEmbedded {
+            settingsForm
+                .scrollContentBackground(.hidden)
+        } else {
+            settingsForm
+        }
+        #else
+        settingsForm
+            .frame(
+                minWidth: isEmbedded ? nil : 520,
+                idealWidth: isEmbedded ? nil : 520,
+                minHeight: isEmbedded ? nil : 410,
+                idealHeight: isEmbedded ? nil : 410
+            )
+        #endif
+    }
+
+    private var settingsForm: some View {
         Form {
-            Section("Storage") {
-                Text("Reading progress, bookmarks, notes, recordings, and correction history remain available offline on this device.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            Section {
+                SettingsDetailRow(
+                    symbol: "internaldrive.fill",
+                    tint: .blue,
+                    title: "Storage",
+                    detail: "Reading progress, bookmarks, notes, recordings, and correction history remain available offline on this device."
+                )
             }
 
             #if os(iOS)
@@ -22,19 +44,51 @@ struct QuranSettingsView: View {
             }
             #endif
 
-            Section("Reading") {
-                LabeledContent("Current page", value: "\(model.pageNumber) of 604")
-                LabeledContent("Bookmarks", value: "\(model.bookmarks.count)")
-                LabeledContent("Notes", value: "\(model.notes.count)")
-                LabeledContent("Recitation sessions", value: "\(model.sessions.count)")
+            Section {
+                SettingsInfoRow(
+                    symbol: "book.pages.fill",
+                    title: "Current page",
+                    value: "\(model.pageNumber) of 604"
+                )
+                SettingsInfoRow(
+                    symbol: "bookmark.fill",
+                    tint: .orange,
+                    title: "Bookmarks",
+                    value: "\(model.bookmarks.count)"
+                )
+                SettingsInfoRow(
+                    symbol: "note.text",
+                    tint: .purple,
+                    title: "Notes",
+                    value: "\(model.notes.count)"
+                )
+                SettingsInfoRow(
+                    symbol: "waveform",
+                    tint: .pink,
+                    title: "Recitation sessions",
+                    value: "\(model.sessions.count)"
+                )
+            } header: {
+                Text("Reading")
             }
 
-            Section("About") {
-                LabeledContent("Mushaf", value: "Offline Quran reader")
-                Button("View Credits") {
+            Section {
+                SettingsInfoRow(
+                    symbol: "book.closed.fill",
+                    tint: .indigo,
+                    title: "Mushaf",
+                    value: "Offline Quran reader"
+                )
+                SettingsActionRow(
+                    symbol: "info.circle.fill",
+                    tint: .gray,
+                    title: "View Credits"
+                ) {
                     if !isEmbedded { dismiss() }
                     model.showsCredits = true
                 }
+            } header: {
+                Text("About")
             }
 
             #if os(iOS)
@@ -48,13 +102,5 @@ struct QuranSettingsView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Settings")
-        #if os(macOS)
-        .frame(
-            minWidth: isEmbedded ? nil : 520,
-            idealWidth: isEmbedded ? nil : 520,
-            minHeight: isEmbedded ? nil : 410,
-            idealHeight: isEmbedded ? nil : 410
-        )
-        #endif
     }
 }
