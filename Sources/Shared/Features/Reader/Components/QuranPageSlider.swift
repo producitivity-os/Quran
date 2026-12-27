@@ -11,7 +11,8 @@ struct QuranPageSlider: View {
 
     private var pageCount: Int { QuranPageNavigation.pageCount }
     private let rowHeight: CGFloat = 46
-    private let thumbInset: CGFloat = 4
+    /// Horizontal breathing room between the sliding grip and the glass track's border.
+    private let thumbInset: CGFloat = 10
 
     var body: some View {
         GeometryReader { geometry in

@@ -83,6 +83,7 @@
 		06220A3769BD88C41F31C384 /* 500.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 2AC26C4CF0077E0105DCD85C /* 500.qvp */; };
 		06571586394BD4C4DEC5C0B8 /* 025.qvp in Resources */ = {isa = PBXBuildFile; fileRef = A01F7B6C5E82F93A2F4422EC /* 025.qvp */; };
 		06593F0AB6AA03D8492EFB51 /* 151.words.json in Resources */ = {isa = PBXBuildFile; fileRef = C6B1146A4A536D11F3711F7F /* 151.words.json */; };
+		066B3E52CB6F4D0B397FB38D /* QuranPageNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEB322221092A405A34F4AA /* QuranPageNavigationTests.swift */; };
 		0684CF8D7766A174E31C35D9 /* 297.qvp in Resources */ = {isa = PBXBuildFile; fileRef = FF5739FA91679F681E1AB77E /* 297.qvp */; };
 		068CFB0FDA66BB1D7F524D88 /* 434.words.json in Resources */ = {isa = PBXBuildFile; fileRef = C1E68B0B567A6EDABB983517 /* 434.words.json */; };
 		06BF671F94739EAF27179FF7 /* 280.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 314A330FE9A54C5C6FC93BAF /* 280.words.json */; };
@@ -121,6 +122,7 @@
 		0946E95FC744BA3727AA5B08 /* 486.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 65EE3387317F31D9AC45965C /* 486.qvp */; };
 		094DFB8EEA136FFA5DD1B38E /* 576.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 5784E0E7E0AD43358CEE1326 /* 576.words.json */; };
 		09526B5E279AC1B9191ABE5D /* 506.words.json in Resources */ = {isa = PBXBuildFile; fileRef = EDC2C9497E36099D30160A3E /* 506.words.json */; };
+		0955D0CAD2CE37FFBF9F7AD8 /* QuranPageNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCEB322221092A405A34F4AA /* QuranPageNavigationTests.swift */; };
 		09560E1827E99AB5264E4D13 /* 340.qvp in Resources */ = {isa = PBXBuildFile; fileRef = E69EB0BC33AB11FDDCD62301 /* 340.qvp */; };
 		0983583C4F8E9A5A1C57CCF2 /* CREDITS.md in Resources */ = {isa = PBXBuildFile; fileRef = 25CE9796921E4F6C98AD0B1E /* CREDITS.md */; };
 		09C1CAE468E2FD41627BC6F5 /* 214.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 5298E1EB7BAC0D19C608A013 /* 214.qvp */; };
@@ -3570,6 +3572,7 @@
 		BCA912B0B73EA5A06E6D9D24 /* 059.qvp */ = {isa = PBXFileReference; path = 059.qvp; sourceTree = "<group>"; };
 		BCB7C3C5E1C87889AAB937B2 /* 207.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 207.words.json; sourceTree = "<group>"; };
 		BCC6A0885FF2E76769502B38 /* 600.qvp */ = {isa = PBXFileReference; path = 600.qvp; sourceTree = "<group>"; };
+		BCEB322221092A405A34F4AA /* QuranPageNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranPageNavigationTests.swift; sourceTree = "<group>"; };
 		BCF160B374BDE889E7B3E674 /* 470.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 470.words.json; sourceTree = "<group>"; };
 		BD1035509A08C06CF763449D /* 276.qvp */ = {isa = PBXFileReference; path = 276.qvp; sourceTree = "<group>"; };
 		BD53435307CC682D78E2143C /* GlassComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassComponents.swift; sourceTree = "<group>"; };
@@ -5388,6 +5391,7 @@
 			children = (
 				C52C617929709E7054931733 /* GlassButtonMetricsTests.swift */,
 				8F7396F4E7F830B05C9A4BB5 /* QuranDeviceSyncTests.swift */,
+				BCEB322221092A405A34F4AA /* QuranPageNavigationTests.swift */,
 				1161D2583F727D516ACBA6AF /* QuranStorageTests.swift */,
 			);
 			path = Tests;
@@ -8157,6 +8161,7 @@
 			files = (
 				31755C83FBB75C51D3677F98 /* GlassButtonMetricsTests.swift in Sources */,
 				60EBADC8866F7E65B07612E4 /* QuranDeviceSyncTests.swift in Sources */,
+				0955D0CAD2CE37FFBF9F7AD8 /* QuranPageNavigationTests.swift in Sources */,
 				9496E169BF59C7472558C5EA /* QuranStorageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -8223,6 +8228,7 @@
 			files = (
 				DE3C2B9D105F49F4C024B9D9 /* GlassButtonMetricsTests.swift in Sources */,
 				28124FACF18D1EC3A1DFC7CA /* QuranDeviceSyncTests.swift in Sources */,
+				066B3E52CB6F4D0B397FB38D /* QuranPageNavigationTests.swift in Sources */,
 				CCE0C5B735ED4CAEE7D8929B /* QuranStorageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
