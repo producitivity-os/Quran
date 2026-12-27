@@ -148,47 +148,71 @@ private struct GlassBubbleButtonBody: View {
         foreground ?? (tinted ? .white : .primary)
     }
 
-    private var pressScale: CGFloat {
-        pressState.isPressed && !reduceMotion ? 1.08 : 1
+    private var bubbleDiameter: CGFloat {
+        diameter * (pressState.isPressed && !reduceMotion ? 1.08 : 1)
+    }
+
+    private var translationDistance: CGFloat {
+        hypot(pressState.translation.width, pressState.translation.height)
+    }
+
+    private var translationAngle: Angle {
+        .radians(Double(atan2(pressState.translation.height, pressState.translation.width)))
     }
 
     var body: some View {
-        configuration.label
-            .frame(width: diameter, height: diameter)
-            .foregroundStyle(resolvedForeground)
-            .quranGlassSurface(
-                in: Circle(),
-                tint: tinted ? quranAccent : nil,
-                interactive: true
-            )
-            .scaleEffect(pressScale)
-            .offset(pressState.translation)
-            .brightness(pressState.isPressed ? 0.11 : 0)
-            .shadow(
-                color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
-                radius: pressState.isPressed ? 16 : 10,
-                y: pressState.isPressed ? 8 : 4
-            )
-            .contentShape(Circle())
-            .gesture(pressDragGesture)
-            .focusable(isEnabled)
-            .focused($isFocused)
-            .onKeyPress(.space) {
-                activate()
-                return .handled
-            }
-            .onKeyPress(.return) {
-                activate()
-                return .handled
-            }
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction(.default) {
-                activate()
-            }
-            .animation(
-                reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72),
-                value: pressState.isPressed
-            )
+        ZStack {
+            // The button content stays fixed in its original position while the glass bubble
+            // behind it expands in the direction of the drag.
+            configuration.label
+                .frame(width: diameter, height: diameter)
+                .foregroundStyle(resolvedForeground)
+        }
+        .background(alignment: .center) {
+            Capsule()
+                .fill(Color.clear)
+                .frame(
+                    width: bubbleDiameter + translationDistance,
+                    height: bubbleDiameter
+                )
+                .quranGlassSurface(
+                    in: Capsule(),
+                    tint: tinted ? quranAccent : nil,
+                    interactive: true
+                )
+                .rotationEffect(translationAngle)
+                .offset(
+                    x: pressState.translation.width / 2,
+                    y: pressState.translation.height / 2
+                )
+                .shadow(
+                    color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
+                    radius: pressState.isPressed ? 16 : 10,
+                    y: pressState.isPressed ? 8 : 4
+                )
+                .allowsHitTesting(false)
+        }
+        .brightness(pressState.isPressed ? 0.11 : 0)
+        .contentShape(Circle())
+        .gesture(pressDragGesture)
+        .focusable(isEnabled)
+        .focused($isFocused)
+        .onKeyPress(.space) {
+            activate()
+            return .handled
+        }
+        .onKeyPress(.return) {
+            activate()
+            return .handled
+        }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default) {
+            activate()
+        }
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72),
+            value: pressState.isPressed
+        )
     }
 
     private var pressDragGesture: some Gesture {
