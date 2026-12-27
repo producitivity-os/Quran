@@ -1,6 +1,3 @@
-import CoreImage
-import CoreImage.CIFilterBuiltins
-import MetalKit
 import QvpKit
 import QuartzCore
 import SwiftUI
@@ -43,7 +40,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         private var parent: QuranCoreImagePageCurl
         private weak var container: PageCurlContainerController?
-        private var pageHost: PageHost?
+        private var pageHost: PageCurlPageHost?
         private var curlView: CurlRenderView?
         private var panRecognizer: UIPanGestureRecognizer?
 
@@ -87,7 +84,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
 
         func attach(to controller: PageCurlContainerController) {
             container = controller
-            let page = makePageHost(number: parent.pageNumber, bounds: controller.view.bounds)
+            let page = makePageCurlPageHost(number: parent.pageNumber, bounds: controller.view.bounds)
             controller.addChild(page)
             controller.view.addSubview(page.view)
             page.didMove(toParent: controller)
@@ -127,12 +124,12 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
                 || liveTopInset != parent.topInset
                 || liveBottomInset != parent.bottomInset
             if appearanceChanged {
-                invalidateSnapshots(keepingAround: parent.pageNumber)
+                snapshotCache.removeAll()
             }
 
             let pageChanged = livePageNumber != parent.pageNumber
             if pageChanged || appearanceChanged {
-                refreshPageHost(number: parent.pageNumber)
+                refreshPageCurlPageHost(number: parent.pageNumber)
                 if pageChanged {
                     invalidateSnapshots(keepingAround: parent.pageNumber)
                     schedulePreloadNeighbors()
@@ -169,9 +166,9 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
 
         // MARK: - Live page host
 
-        private func makePageHost(number: Int, bounds: CGRect) -> PageHost {
+        private func makePageCurlPageHost(number: Int, bounds: CGRect) -> PageCurlPageHost {
             let root = makeRootView(number: number)
-            let host = PageHost(
+            let host = PageCurlPageHost(
                 number: number,
                 model: parent.model,
                 colorScheme: parent.colorScheme,
@@ -199,7 +196,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
             return AnyView(page.environment(\.colorScheme, parent.colorScheme))
         }
 
-        private func refreshPageHost(number: Int) {
+        private func refreshPageCurlPageHost(number: Int) {
             guard let pageHost else { return }
             let root = makeRootView(number: number)
             pageHost.number = number
@@ -366,7 +363,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
             guard mostlyHorizontal else { return false }
             let horizontal = abs(translation.x) > 1 ? translation.x : velocity.x
             guard horizontal != 0 else { return false }
-            let direction = horizontal < 0 ? 1 : -1
+            let direction = QuranPageNavigation.offset(forHorizontalTranslation: horizontal)
             guard (1...604).contains(parent.model.pageNumber + direction) else { return false }
             return true
         }
@@ -391,7 +388,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
             switch pan.state {
             case .began:
                 let horizontal = abs(translation.x) > 1 ? translation.x : velocity.x
-                let direction = horizontal < 0 ? 1 : -1
+                let direction = QuranPageNavigation.offset(forHorizontalTranslation: horizontal)
                 beginInteractiveCurl(direction: direction, translationX: translation.x, width: width)
 
             case .changed:
@@ -619,7 +616,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
                 await self.parent.model.movePage(to: target)
                 guard self.phase == .committing else { return }
                 // Refresh the live page behind the opaque target image before removing it.
-                self.refreshPageHost(number: target)
+                self.refreshPageCurlPageHost(number: target)
                 self.container?.view.layoutIfNeeded()
                 try? await Task.sleep(for: .milliseconds(24))
                 guard self.phase == .committing else { return }
@@ -634,300 +631,5 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
                 self.processPendingTurnRequest()
             }
         }
-
-        // MARK: - Word selection host
-
-        @MainActor
-        final class PageHost: UIHostingController<AnyView>, UIGestureRecognizerDelegate {
-            var number: Int
-            var colorScheme: ColorScheme
-            var topInset: CGFloat
-            var bottomInset: CGFloat
-            private weak var model: QuranReaderModel?
-            private var selectionRecognizer: UILongPressGestureRecognizer?
-            private var isSelecting = false
-            private(set) var isTrackingSelection = false
-
-            init(
-                number: Int,
-                model: QuranReaderModel,
-                colorScheme: ColorScheme,
-                topInset: CGFloat,
-                bottomInset: CGFloat,
-                content: AnyView
-            ) {
-                self.number = number
-                self.model = model
-                self.colorScheme = colorScheme
-                self.topInset = topInset
-                self.bottomInset = bottomInset
-                super.init(rootView: content)
-                safeAreaRegions = []
-            }
-
-            @MainActor required dynamic init?(coder: NSCoder) {
-                fatalError("Quran pages are created by the page controller.")
-            }
-
-            override func viewDidLoad() {
-                super.viewDidLoad()
-                // The engine's selection gesture is a SwiftUI long-press + drag sequence, which
-                // never lets movement fail out to an enclosing pan. A UIKit long press fails on
-                // movement before its delay, so a swipe still starts the curl; holding still for
-                // the delay turns the same touch into word selection.
-                let recognizer = UILongPressGestureRecognizer(
-                    target: self,
-                    action: #selector(handleWordSelection(_:))
-                )
-                recognizer.minimumPressDuration = 0.35
-                recognizer.allowableMovement = 10
-                recognizer.cancelsTouchesInView = true
-                recognizer.delegate = self
-                view.addGestureRecognizer(recognizer)
-                selectionRecognizer = recognizer
-            }
-
-            func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-                guard gestureRecognizer === selectionRecognizer,
-                      let model,
-                      model.pageNumber == number,
-                      model.isSelectionGestureEnabled else { return false }
-                return model.canBeginSelection(atViewPoint: canvasPoint(gestureRecognizer.location(in: view)))
-            }
-
-            func gestureRecognizer(
-                _ gestureRecognizer: UIGestureRecognizer,
-                shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
-            ) -> Bool {
-                // Word selection owns the touch once it begins; context menus still receive
-                // the same long press.
-                if otherGestureRecognizer is UILongPressGestureRecognizer { return true }
-                let name = String(describing: type(of: otherGestureRecognizer))
-                return name.localizedCaseInsensitiveContains("ContextMenu")
-            }
-
-            @objc private func handleWordSelection(_ recognizer: UILongPressGestureRecognizer) {
-                guard let model, model.pageNumber == number else { return }
-                let point = canvasPoint(recognizer.location(in: view))
-                switch recognizer.state {
-                case .began:
-                    isTrackingSelection = true
-                    isSelecting = false
-                case .changed:
-                    if isSelecting {
-                        model.updateSelectionDrag(atViewPoint: point)
-                    } else {
-                        isSelecting = model.beginSelection(atViewPoint: point)
-                    }
-                case .ended, .cancelled, .failed:
-                    isTrackingSelection = false
-                    isSelecting = false
-                    model.endSelectionDrag()
-                default:
-                    break
-                }
-            }
-
-            /// Points delivered to the page host are in host coordinates. When the page is taller
-            /// than the viewport it lives inside SwiftUI's vertical scroll view, whose content
-            /// coordinates match the canvas; otherwise the canvas fills the host at its origin.
-            private func canvasPoint(_ pointInHost: CGPoint) -> CGPoint {
-                guard let scrollView = firstScrollView(in: view) else { return pointInHost }
-                return view.convert(pointInHost, to: scrollView)
-            }
-
-            private func firstScrollView(in root: UIView) -> UIScrollView? {
-                for subview in root.subviews {
-                    if let scrollView = subview as? UIScrollView { return scrollView }
-                    if let found = firstScrollView(in: subview) { return found }
-                }
-                return nil
-            }
-        }
-    }
-}
-
-// MARK: - Container
-
-final class PageCurlContainerController: UIViewController {
-    var onLayout: (() -> Void)?
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        onLayout?()
-    }
-}
-
-// MARK: - Core Image render view
-
-/// Displays the output of `CIFilter.pageCurlTransition()` at an arbitrary `time`.
-/// Uses an `MTKView` with a Metal-backed `CIContext` for smooth interactive rendering,
-/// falling back to a `UIImageView` if Metal is unavailable.
-@MainActor
-private final class CurlRenderView: UIView {
-    private var filter: (any CIFilter & CIPageCurlTransition)?
-    private var extent: CGRect = .zero
-    private var time: Float = 0
-
-    private var metalView: MTKView?
-    private var metalRenderer: CurlMetalRenderer?
-    private var fallbackView: UIImageView?
-    private var fallbackContext: CIContext?
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .clear
-        isOpaque = false
-
-        if let device = MTLCreateSystemDefaultDevice(),
-           let queue = device.makeCommandQueue() {
-            let view = MTKView(frame: bounds, device: device)
-            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            view.backgroundColor = .clear
-            view.isOpaque = false
-            view.framebufferOnly = false
-            view.isPaused = true
-            view.enableSetNeedsDisplay = true
-            view.autoResizeDrawable = true
-            view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-            let renderer = CurlMetalRenderer(
-                device: device,
-                commandQueue: queue,
-                drawableSizeProvider: { [weak view] in view?.drawableSize ?? .zero }
-            )
-            view.delegate = renderer
-            addSubview(view)
-            metalView = view
-            metalRenderer = renderer
-        } else {
-            let view = UIImageView(frame: bounds)
-            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            view.contentMode = .scaleToFill
-            view.backgroundColor = .clear
-            addSubview(view)
-            fallbackView = view
-            fallbackContext = CIContext()
-        }
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("CurlRenderView is created in code.")
-    }
-
-    func configure(
-        source: CIImage,
-        target: CIImage,
-        backside: CIImage,
-        angle: CGFloat,
-        radius: CGFloat,
-        extent: CGRect
-    ) {
-        let filter = CIFilter.pageCurlTransition()
-        filter.inputImage = source
-        filter.targetImage = target
-        filter.backsideImage = backside
-        filter.extent = extent
-        filter.angle = Float(angle)
-        filter.radius = Float(radius)
-        filter.time = time
-        self.filter = filter
-        self.extent = extent
-        metalRenderer?.configure(filter: filter, extent: extent)
-        if fallbackView != nil { renderFallback() }
-    }
-
-    func setTime(_ value: Float) {
-        let clamped = min(max(value, 0), 1)
-        time = clamped
-        filter?.time = clamped
-        if let metalRenderer {
-            metalRenderer.time = clamped
-            metalView?.setNeedsDisplay()
-        } else {
-            renderFallback()
-        }
-    }
-
-    private func renderFallback() {
-        guard let fallbackView, let fallbackContext, let filter, extent.width > 0, extent.height > 0 else { return }
-        filter.time = time
-        guard let output = filter.outputImage?.cropped(to: extent),
-              let cgImage = fallbackContext.createCGImage(output, from: extent) else { return }
-        fallbackView.image = UIImage(cgImage: cgImage, scale: screenScale, orientation: .up)
-    }
-
-    private var screenScale: CGFloat {
-        let scale = traitCollection.displayScale
-        return scale > 0 ? scale : 3
-    }
-}
-
-@MainActor
-private final class CurlMetalRenderer: NSObject, MTKViewDelegate {
-    private let commandQueue: MTLCommandQueue
-    private let context: CIContext
-    private let colorSpace = CGColorSpaceCreateDeviceRGB()
-    private let drawableSizeProvider: () -> CGSize
-
-    private var filter: (any CIFilter & CIPageCurlTransition)?
-    private var extent: CGRect = .zero
-    var time: Float = 0
-
-    init(
-        device: MTLDevice,
-        commandQueue: MTLCommandQueue,
-        drawableSizeProvider: @escaping () -> CGSize
-    ) {
-        self.commandQueue = commandQueue
-        self.context = CIContext(mtlDevice: device)
-        self.drawableSizeProvider = drawableSizeProvider
-        super.init()
-    }
-
-    func configure(filter: (any CIFilter & CIPageCurlTransition), extent: CGRect) {
-        self.filter = filter
-        self.extent = extent
-        self.time = filter.time
-    }
-
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
-
-    func draw(in view: MTKView) {
-        guard let filter, extent.width > 0, extent.height > 0,
-              let drawable = view.currentDrawable,
-              let commandBuffer = commandQueue.makeCommandBuffer() else { return }
-        filter.time = time
-        guard let rawOutput = filter.outputImage else { return }
-        var output = rawOutput.cropped(to: extent)
-        let drawableSize = view.drawableSize.width > 0 && view.drawableSize.height > 0
-            ? view.drawableSize
-            : drawableSizeProvider()
-
-        // `CIContext.render` to a drawable uses different vertical orientation in the simulator
-        // than on device; normalize the simulator output.
-        #if targetEnvironment(simulator)
-        output = output.transformed(by: CGAffineTransform(
-            a: 1, b: 0, c: 0, d: -1,
-            tx: 0, ty: extent.height
-        ))
-        #endif
-
-        let bounds = CGRect(origin: .zero, size: drawableSize)
-        let scaleX = bounds.width / extent.width
-        let scaleY = bounds.height / extent.height
-        if abs(scaleX - 1) > 0.0005 || abs(scaleY - 1) > 0.0005 {
-            output = output.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
-        }
-
-        context.render(
-            output,
-            to: drawable.texture,
-            commandBuffer: commandBuffer,
-            bounds: bounds,
-            colorSpace: colorSpace
-        )
-        commandBuffer.present(drawable)
-        commandBuffer.commit()
     }
 }
