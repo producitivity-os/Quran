@@ -7,6 +7,7 @@ struct QuranReaderTopBar: View {
     @Environment(\.colorScheme) private var colorScheme
     let isSettingsOpen: Bool
     let onSettingsTap: () -> Void
+    @GestureState private var isTitlePressed = false
 
     var body: some View {
         ZStack {
@@ -46,7 +47,14 @@ struct QuranReaderTopBar: View {
                     .frame(height: 46)
             }
             .buttonStyle(.plain)
-            .quranGlassSurface(in: Capsule())
+            .quranGlassSurface(in: Capsule(), interactive: true)
+            .quranGlassBubblePress(isTitlePressed)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($isTitlePressed) { _, pressed, _ in
+                        pressed = true
+                    }
+            )
             .accessibilityLabel("Open chapters, parts, bookmarks, notes, and recent reading")
             .accessibilityValue(model.toolbarSubtitle)
             .disabled(model.shouldMaskWords || model.isStartingRecording)

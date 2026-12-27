@@ -18,13 +18,46 @@ enum GlassButtonMetrics {
     /// around its original centre while staying anchored in place during a drag.
     static let pressedScale: CGFloat = 4.0 / 3.0
 
+    /// Press expansion for wider glass capsules (surah title, page slider, recitation bar).
+    static let capsulePressedScale: CGFloat = 1.10
+
     /// Release-inside tolerance for the press-drag bubble, measured from the button's centre.
     static func isInsideReleaseBounds(translation: CGSize, diameter: CGFloat) -> Bool {
         hypot(translation.width, translation.height) <= diameter * 0.55
     }
 }
 
+/// Shared press/drag bubble feedback for glass controls: expands, brightens and lifts in place.
+struct GlassBubblePressModifier: ViewModifier {
+    let isPressed: Bool
+    let pressedScale: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? pressedScale : 1)
+            .brightness(isPressed ? 0.20 : 0)
+            .shadow(
+                color: .black.opacity(isPressed ? 0.18 : 0.10),
+                radius: isPressed ? 16 : 10,
+                y: isPressed ? 8 : 4
+            )
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.68),
+                value: isPressed
+            )
+    }
+}
+
 extension View {
+    func quranGlassBubblePress(
+        _ isPressed: Bool,
+        pressedScale: CGFloat = GlassButtonMetrics.capsulePressedScale
+    ) -> some View {
+        modifier(GlassBubblePressModifier(isPressed: isPressed, pressedScale: pressedScale))
+    }
+
     /// Native liquid-glass surface on iOS/macOS 26 with the app's ultra-thin-material fallback.
     @ViewBuilder
     func quranGlassSurface<S: Shape>(
@@ -144,16 +177,11 @@ private struct GlassBubbleButtonBody: View {
     let foreground: Color?
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState private var pressState = GlassPressDragState()
     @FocusState private var isFocused: Bool
 
     private var resolvedForeground: Color {
         foreground ?? (tinted ? .white : .primary)
-    }
-
-    private var pressScale: CGFloat {
-        pressState.isPressed && !reduceMotion ? GlassButtonMetrics.pressedScale : 1
     }
 
     var body: some View {
@@ -167,12 +195,9 @@ private struct GlassBubbleButtonBody: View {
             )
             // Match native interactive glass: the entire glass circle + glyph expands around
             // the original centre but stays anchored in place while dragging, then springs back.
-            .scaleEffect(pressScale)
-            .brightness(pressState.isPressed ? 0.20 : 0)
-            .shadow(
-                color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
-                radius: pressState.isPressed ? 16 : 10,
-                y: pressState.isPressed ? 8 : 4
+            .quranGlassBubblePress(
+                pressState.isPressed,
+                pressedScale: GlassButtonMetrics.pressedScale
             )
             .contentShape(Circle())
             .zIndex(pressState.isPressed ? 1 : 0)
@@ -191,10 +216,6 @@ private struct GlassBubbleButtonBody: View {
             .accessibilityAction(.default) {
                 activate()
             }
-            .animation(
-                reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.68),
-                value: pressState.isPressed
-            )
     }
 
     private var pressDragGesture: some Gesture {

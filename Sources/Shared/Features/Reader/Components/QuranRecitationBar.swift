@@ -7,6 +7,7 @@ struct QuranRecitationBar: View {
     @Environment(QuranReaderModel.self) private var model
     @Environment(\.colorScheme) private var colorScheme
     @State private var showsReciterPicker = false
+    @GestureState private var isBarPressed = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -42,7 +43,14 @@ struct QuranRecitationBar: View {
         .padding(.trailing, 20)
         .frame(maxWidth: .infinity)
         .frame(height: 58)
-        .quranGlassSurface(in: Capsule())
+        .quranGlassSurface(in: Capsule(), interactive: true)
+        .quranGlassBubblePress(isBarPressed)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .updating($isBarPressed) { _, pressed, _ in
+                    pressed = true
+                }
+        )
         .sheet(isPresented: $showsReciterPicker) {
             ReciterSelectionView()
         }

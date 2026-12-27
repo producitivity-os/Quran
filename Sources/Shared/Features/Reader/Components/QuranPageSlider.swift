@@ -27,22 +27,26 @@ struct QuranPageSlider: View {
             let thumbCenterX = thumbInset + thumbWidth / 2 + usableWidth * progress
 
             ZStack {
-                Capsule()
-                    .fill(Color.clear)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: trackHeight)
-                    .quranGlassSurface(in: Capsule())
+                ZStack {
+                    Capsule()
+                        .fill(Color.clear)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: trackHeight)
+                        .quranGlassSurface(in: Capsule(), interactive: true)
 
-                Capsule()
-                    .fill(thumbBackground)
-                    .frame(width: thumbWidth, height: thumbHeight)
-                    .overlay {
-                        Text("\(currentPage)")
-                            .font(.system(size: 15, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(thumbForeground)
-                    }
-                    .position(x: thumbCenterX, y: rowHeight / 2)
+                    Capsule()
+                        .fill(thumbBackground)
+                        .frame(width: thumbWidth, height: thumbHeight)
+                        .overlay {
+                            Text("\(currentPage)")
+                                .font(.system(size: 15, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(thumbForeground)
+                        }
+                        .position(x: thumbCenterX, y: rowHeight / 2)
+                }
+                .frame(width: width, height: rowHeight)
+                .quranGlassBubblePress(isDragging)
             }
             .frame(width: width, height: rowHeight)
             .animation(.spring(response: 0.24, dampingFraction: 0.86), value: isDragging)
@@ -100,7 +104,7 @@ struct QuranPageSlider: View {
                     .lineLimit(1)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .quranGlassSurface(in: Capsule())
+                    .quranGlassSurface(in: Capsule(), interactive: true)
                     .fixedSize()
                     .offset(y: -112)
                     .transition(.opacity.combined(with: .scale(scale: 0.92)))

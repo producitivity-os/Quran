@@ -62,6 +62,7 @@ This document maps the main views, components, pages, models, services, and util
 | `GlassActionButton` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Text/icon glass or bordered action button |
 | `QuranGlassPanel` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Glass panel/pill container |
 | `quranGlassSurface(in:)` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Native liquid glass on iOS/macOS 26 with `.ultraThinMaterial` fallback |
+| `quranGlassBubblePress` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Shared anchored press/drag bubble expansion, brightness, lift, and spring-back for glass controls |
 | Theme colors/helpers | `Sources/Shared/DesignSystem/QuranTheme.swift` | `quranAccent`, reader background, light paper, `Color.quranReaderInk`, `Color.quranReaderPaper` |
 
 ## Modals and secondary pages
