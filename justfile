@@ -29,14 +29,28 @@ install-macos: release-macos
 release-macos: generate
     xcodebuild -project Quran.xcodeproj -scheme Quran -configuration Release -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath .build/xcode build
 
+# Boot and open Simulator.app without building (override with IOS_SIMULATOR_NAME).
+setup-sim: generate
+    ../../tools/apple-app.sh setup-sim "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
+
+# List available iPhone simulators.
+sim-list:
+    @xcrun simctl list devices available | grep iPhone
+
+# Build the iOS app for Simulator (boots and opens Simulator.app first).
 build-sim: generate
     ../../tools/apple-app.sh build-sim "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
 
+# Run iOS unit/UI tests on Simulator.
 test-sim: generate
     ../../tools/apple-app.sh test-sim "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
 
+# Build, install, and launch QuranIOS in Simulator (opens Simulator.app).
 run-sim: generate
     ../../tools/apple-app.sh run-sim "$PWD" Quran QuranIOS com.productivitysuite.quran.ios
+
+# Alias for `just run-sim`.
+sim: run-sim
 
 build-device: generate
     ../../tools/apple-app.sh build-device "$PWD" Quran QuranIOS com.productivitysuite.quran.ios

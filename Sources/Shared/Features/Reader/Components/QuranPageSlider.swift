@@ -24,7 +24,7 @@ struct QuranPageSlider: View {
             let currentPage = displayedPage
             let progress = QuranPageNavigation.sliderProgress(forPage: currentPage)
             let usableWidth = max(width - thumbWidth - thumbInset * 2, 1)
-            let thumbCenterX = thumbInset + thumbWidth / 2 + usableWidth * (1 - progress)
+            let thumbCenterX = thumbInset + thumbWidth / 2 + usableWidth * progress
 
             ZStack {
                 Capsule()

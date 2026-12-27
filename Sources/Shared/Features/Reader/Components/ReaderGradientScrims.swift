@@ -9,10 +9,10 @@ struct ReaderGradientScrims: View {
 
     var body: some View {
         let shadow = Color.black
-        let topStrong = isDark ? 0.95 : 0.24
-        let topMid = isDark ? 0.74 : 0.14
-        let bottomMid = isDark ? 0.60 : 0.13
-        let bottomStrong = isDark ? 0.95 : 0.24
+        let topStrong = isDark ? 0.95 : 0.14
+        let topMid = isDark ? 0.74 : 0.08
+        let bottomMid = isDark ? 0.60 : 0.07
+        let bottomStrong = isDark ? 0.95 : 0.14
         VStack(spacing: 0) {
             LinearGradient(
                 stops: [

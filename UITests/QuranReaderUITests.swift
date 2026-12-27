@@ -16,9 +16,10 @@ final class QuranReaderUITests: XCTestCase {
         let advancesFirst = initialPage < 604
         let nextPage = initialPage + (advancesFirst ? 1 : -1)
 
-        swipe(app, left: advancesFirst)
-        assertPage(nextPage, on: locator)
+        // RTL Mushaf: left-to-right swipe advances to the next page.
         swipe(app, left: !advancesFirst)
+        assertPage(nextPage, on: locator)
+        swipe(app, left: advancesFirst)
         assertPage(initialPage, on: locator)
     }
 

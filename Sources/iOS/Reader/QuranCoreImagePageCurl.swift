@@ -430,7 +430,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
         }
 
         private func progressFor(translationX: CGFloat, width: CGFloat) -> Float {
-            let distance = curlDirection > 0 ? -translationX : translationX
+            let distance = curlDirection > 0 ? translationX : -translationX
             let raw = distance / width
             return Float(min(max(raw, 0), 1))
         }
@@ -448,7 +448,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
             let current = progressFor(translationX: translationX, width: width)
             let predictedTranslation = translationX + velocityX * 0.18
             let predicted = progressFor(translationX: predictedTranslation, width: width)
-            let directionalVelocity = curlDirection > 0 ? -velocityX : velocityX
+            let directionalVelocity = curlDirection > 0 ? velocityX : -velocityX
             let shouldCommit = current >= 0.35 || (predicted >= 0.5 && directionalVelocity > 250)
             settleCurl(to: shouldCommit ? 1 : 0, commit: shouldCommit)
         }
@@ -498,7 +498,7 @@ struct QuranCoreImagePageCurl<Page: View>: UIViewControllerRepresentable {
             shading.contrast = 1.03
             shading.saturation = 0.92
             let backside = shading.outputImage?.cropped(to: extent) ?? targetImage
-            let angle: CGFloat = direction > 0 ? .pi : 0
+            let angle: CGFloat = direction > 0 ? 0 : .pi
             let radius = max(min(pixelSize.width, pixelSize.height) * 0.13, 72)
             curlView.configure(
                 source: sourceImage,

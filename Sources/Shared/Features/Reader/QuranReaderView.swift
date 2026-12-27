@@ -445,12 +445,12 @@ struct QuranReaderView: View {
         isTurningPage = true
         let travel = min(max(width * 0.16, 44), 90)
         withAnimation(.easeIn(duration: 0.12)) {
-            pageDragOffset = direction > 0 ? -travel : travel
+            pageDragOffset = direction > 0 ? travel : -travel
             pageTurnOpacity = 0.18
         }
         try? await Task.sleep(for: .milliseconds(120))
         await model.movePage(by: direction)
-        pageDragOffset = direction > 0 ? travel : -travel
+        pageDragOffset = direction > 0 ? -travel : travel
         withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
             pageDragOffset = 0
             pageTurnOpacity = 1
