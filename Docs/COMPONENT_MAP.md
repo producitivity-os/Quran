@@ -53,7 +53,7 @@ This document maps the main views, components, pages, models, services, and util
 
 | Component | File | Notes |
 |---|---|---|
-| `GlassCircleButton` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Explicit-diameter circular glass button with press-hold expansion and drag-following bubble; used for settings, menu, search, next, etc. |
+| `GlassCircleButton` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Explicit-diameter circular glass button with press-hold expansion in place and drag release bounds; used for settings, menu, search, next, etc. |
 | `GlassIconButton` | `Sources/Shared/DesignSystem/GlassComponents.swift` | `GlassCircleButton` with an SF Symbol and accessibility label; slightly larger diameter/glyph via `GlassButtonMetrics` |
 | `GlassActionButton` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Text/icon glass or bordered action button |
 | `QuranGlassPanel` | `Sources/Shared/DesignSystem/GlassComponents.swift` | Glass panel/pill container |

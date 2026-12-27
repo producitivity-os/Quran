@@ -15,7 +15,7 @@ enum GlassButtonMetrics {
     }
 
     /// Native-style press expansion: the whole circular button and its glyph scale to 4/3
-    /// around the original centre while the bubble follows the finger during a drag.
+    /// around its original centre while staying anchored in place during a drag.
     static let pressedScale: CGFloat = 4.0 / 3.0
 
     /// Release-inside tolerance for the press-drag bubble, measured from the button's centre.
@@ -156,11 +156,6 @@ private struct GlassBubbleButtonBody: View {
         pressState.isPressed && !reduceMotion ? GlassButtonMetrics.pressedScale : 1
     }
 
-    private var pressOffset: CGSize {
-        guard pressState.isPressed, !reduceMotion else { return .zero }
-        return pressState.translation
-    }
-
     var body: some View {
         configuration.label
             .frame(width: diameter, height: diameter)
@@ -171,9 +166,8 @@ private struct GlassBubbleButtonBody: View {
                 interactive: true
             )
             // Match native interactive glass: the entire glass circle + glyph expands around
-            // the original centre and follows the finger while dragging, then springs back.
+            // the original centre but stays anchored in place while dragging, then springs back.
             .scaleEffect(pressScale)
-            .offset(pressOffset)
             .brightness(pressState.isPressed ? 0.20 : 0)
             .shadow(
                 color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
