@@ -113,7 +113,7 @@ final class QuranReaderModel {
             storage = localStorage
             studyStore = QuranStudyStore(storage: localStorage)
             referenceAudio = ReferenceAudioProvider(storage: localStorage)
-            deviceSync = QuranDeviceSync(storage: localStorage)
+            deviceSync = try QuranDeviceSync(storage: localStorage)
             #if os(iOS)
             audio.onRecordingInterrupted = { [weak self] in self?.stopRecording() }
             #endif

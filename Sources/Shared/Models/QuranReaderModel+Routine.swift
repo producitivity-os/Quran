@@ -175,23 +175,4 @@ extension QuranReaderModel {
             redPages: ratings.filter { $0 == .weak }.count
         )
     }
-
-    func applySyncedStudy(_ snapshot: QuranSyncSnapshot) async {
-        guard snapshot.merge(into: &archive) else { return }
-        refreshProgress()
-        rebuildStudyHighlights()
-        rebuildMistakeHighlights()
-        if let persisted = schedulePersistAndSync(shouldSync: false) {
-            _ = await persisted.value
-        }
-    }
-
-    func syncedRecordingArrived(_ session: RecitationSession) async {
-        if !archive.sessions.contains(where: { $0.id == session.id }) {
-            archive.sessions.append(session)
-            refreshProgress()
-            schedulePersistAndSync(shouldSync: false)
-        }
-        audioAvailabilityRevision &+= 1
-    }
 }

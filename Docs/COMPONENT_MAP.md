@@ -98,7 +98,9 @@ This document maps the main views, components, pages, models, services, and util
 |---|---|
 | `Sources/Shared/Services/QuranContentRepository.swift` | Bundled page data/atlas loading and bundle validation |
 | `Sources/Shared/Services/QuranStorage.swift` | Storage paths and file location helpers |
-| `Sources/Shared/Services/QuranDeviceSync.swift` | Local Mac ↔ iPhone device sync |
+| `Sources/Shared/Services/QuranDeviceSync.swift` | DeviceSyncDatabase-backed local Mac authority / iPhone replica sync coordinator |
+| `Sources/Shared/Services/QuranSyncRecordMapper.swift` | Maps Quran study archive entities and recording audio assets to/from sync records |
+| `Sources/Shared/Models/QuranReaderModel+DeviceSync.swift` | Applies received sync records to the reader archive and persists projections |
 | `Sources/Shared/Services/QuranRoutineProvider.swift` | Productivity routine/provider integration |
 | `Sources/Shared/Services/RecitationAudioService.swift` | Recording, playback, waveform, metering, and audio session handling |
 | `Sources/Shared/Services/ReferenceAudioProvider.swift` | Reference recitation download/cache provider |
