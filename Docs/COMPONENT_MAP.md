@@ -36,6 +36,8 @@ This document maps the main views, components, pages, models, services, and util
 | `QuranPageSlider` | `Sources/Shared/Features/Reader/Components/QuranPageSlider.swift` | Glass page-number drag scrubber with live destination preview |
 | `AyahMarkersOverlay` / `AyahMarkerView` | `Sources/Shared/Features/Reader/Components/AyahMarkerView.swift` | App-owned end-of-ayah markers overlaid on the page canvas |
 | `QuranAyahMarkerStyle` | `Sources/Shared/DesignSystem/AyahMarkerStyle.swift` | Central marker size, opacity, ring and numeral style |
+| `SurahHeadersOverlay` / `SurahBannerView` | `Sources/Shared/Features/Reader/Components/SurahBannerView.swift` | App-owned ornamental surah banners placed at engine-reported surah header rows |
+| `SurahBannerStyle` | `Sources/Shared/DesignSystem/SurahBannerStyle.swift` | Central banner sizing, border, opacity, and title formatting constants |
 | `ReaderPlaybackDock` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Recording/correction playback dock wrapper |
 | `IdleControls` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Idle-state microphone control inside the playback dock |
 | `ReaderRecordingControls` components | `Sources/Shared/Features/Reader/Components/ReaderRecordingControls.swift` | `RecorderCard`, `RecordingDecisionControls`, `WaveformView` |

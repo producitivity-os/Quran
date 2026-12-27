@@ -12,6 +12,7 @@ extension QuranReaderModel {
     func configure(_ page: QvpPage) {
         applyTheme(to: page)
         hideEngineAyahMarks(on: page)
+        hideEngineSurahHeaders(on: page)
         pageController.paperColor = paperColor
         configureCanvas(pageController)
         updateSelectionGestureAvailability()
@@ -71,6 +72,14 @@ extension QuranReaderModel {
     func selectAyahFromMarker(surah: Int, ayah: Int) {
         guard let page = currentPage, surah > 0, ayah > 0 else { return }
         selectAyah(AyahReference(surah: surah, ayah: ayah), on: page, presentActions: true)
+    }
+
+    /// Hide the engine-drawn surah header ink so the app-owned `SurahHeadersOverlay` draws
+    /// the ornamental banner in the same page row.
+    func hideEngineSurahHeaders(on page: QvpPage) {
+        for header in page.surahHeaders() where header.decoration >= 0 {
+            page.hide(.decorationIndex(header.decoration))
+        }
     }
 
     func updateSelectionGestureAvailability() {

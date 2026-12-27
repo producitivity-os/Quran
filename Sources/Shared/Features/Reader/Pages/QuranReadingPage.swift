@@ -137,6 +137,7 @@ struct QuranReadingPage: View {
                     model.selectAyahFromMarker(surah: surah, ayah: ayah)
                 } : nil
             )
+            SurahHeadersOverlay(controller: controller)
         }
         .opacity(model.shouldMaskWords ? 0 : 1)
         .allowsHitTesting(interactive && !model.shouldMaskWords)

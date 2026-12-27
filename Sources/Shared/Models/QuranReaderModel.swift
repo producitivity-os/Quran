@@ -323,6 +323,7 @@ final class QuranReaderModel {
         configureCanvas(controller)
         applyTheme(to: page)
         hideEngineAyahMarks(on: page)
+        hideEngineSurahHeaders(on: page)
         controller.paperColor = paperColor
         controller.selectionEnabled = false
         controller.page = page
