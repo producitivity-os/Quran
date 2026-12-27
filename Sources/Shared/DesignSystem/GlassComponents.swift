@@ -1,13 +1,49 @@
 import SwiftUI
 
+enum GlassButtonMetrics {
+    private static let diameterScale: CGFloat = 1.06
+    private static let glyphScale: CGFloat = 0.39
+
+    /// A small diameter/corner-radius bump over the requested size, e.g. 46 → 49.
+    static func diameter(for requestedSize: CGFloat) -> CGFloat {
+        (requestedSize * diameterScale).rounded()
+    }
+
+    /// Glyph size slightly larger than the previous 0.38× diameter while staying proportional.
+    static func glyphSize(for requestedSize: CGFloat) -> CGFloat {
+        diameter(for: requestedSize) * glyphScale
+    }
+
+    /// Release-inside tolerance for the press-drag bubble, measured from the button's centre.
+    static func isInsideReleaseBounds(translation: CGSize, diameter: CGFloat) -> Bool {
+        hypot(translation.width, translation.height) <= diameter * 0.55
+    }
+}
+
 extension View {
     /// Native liquid-glass surface on iOS/macOS 26 with the app's ultra-thin-material fallback.
     @ViewBuilder
-    func quranGlassSurface<S: Shape>(in shape: S) -> some View {
+    func quranGlassSurface<S: Shape>(
+        in shape: S,
+        tint: Color? = nil,
+        interactive: Bool = false
+    ) -> some View {
         if #available(macOS 26.0, iOS 26.0, *) {
+            let glass: Glass = {
+                var glass: Glass = .regular
+                if interactive { glass = glass.interactive() }
+                if let tint { glass = glass.tint(tint) }
+                return glass
+            }()
             GlassEffectContainer(spacing: 6) {
-                glassEffect(.regular, in: shape)
+                glassEffect(glass, in: shape)
             }
+        } else if let tint {
+            background {
+                shape.fill(tint.gradient)
+            }
+            .overlay { shape.stroke(.white.opacity(0.34), lineWidth: 0.8) }
+            .shadow(color: .black.opacity(0.12), radius: 14, y: 4)
         } else {
             background(.ultraThinMaterial, in: shape)
                 .overlay { shape.stroke(.white.opacity(0.28), lineWidth: 0.8) }
@@ -63,42 +99,119 @@ struct GlassCircleButton<Label: View>: View {
     }
 
     var body: some View {
-        Group {
-            if prominent || selected {
-                if #available(macOS 26.0, iOS 26.0, *) {
-                    button.buttonStyle(.glassProminent).tint(quranAccent)
-                } else {
-                    button
-                        .buttonStyle(.plain)
-                        .background {
-                            Circle()
-                                .fill(quranAccent.gradient)
-                                .overlay { Circle().stroke(.white.opacity(0.34), lineWidth: 0.8) }
-                        }
-                }
-            } else {
-                // Use the same explicit glass shape as the pills so the circular button's
-                // height is exactly `size` with no extra button-style padding.
-                button
-                    .buttonStyle(.plain)
-                    .quranGlassSurface(in: Circle())
-            }
-        }
-        .opacity(isEnabled ? 1 : 0.42)
-    }
-
-    private var resolvedForeground: Color {
-        foreground ?? (prominent || selected ? .white : .primary)
-    }
-
-    private var button: some View {
         Button(action: action) {
             label()
-                .frame(width: size, height: size)
-                .foregroundStyle(resolvedForeground)
         }
-        .buttonBorderShape(.circle)
-        .contentShape(Circle())
+        .buttonStyle(
+            GlassBubbleButtonStyle(
+                diameter: GlassButtonMetrics.diameter(for: size),
+                tinted: prominent || selected,
+                foreground: foreground
+            )
+        )
+        .opacity(isEnabled ? 1 : 0.42)
+    }
+}
+
+private struct GlassBubbleButtonStyle: PrimitiveButtonStyle {
+    let diameter: CGFloat
+    let tinted: Bool
+    let foreground: Color?
+
+    func makeBody(configuration: Configuration) -> some View {
+        GlassBubbleButtonBody(
+            configuration: configuration,
+            diameter: diameter,
+            tinted: tinted,
+            foreground: foreground
+        )
+    }
+}
+
+private struct GlassPressDragState: Equatable {
+    var isPressed = false
+    var translation = CGSize.zero
+}
+
+private struct GlassBubbleButtonBody: View {
+    let configuration: PrimitiveButtonStyle.Configuration
+    let diameter: CGFloat
+    let tinted: Bool
+    let foreground: Color?
+
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @GestureState private var pressState = GlassPressDragState()
+    @FocusState private var isFocused: Bool
+
+    private var resolvedForeground: Color {
+        foreground ?? (tinted ? .white : .primary)
+    }
+
+    private var pressScale: CGFloat {
+        pressState.isPressed && !reduceMotion ? 1.08 : 1
+    }
+
+    var body: some View {
+        configuration.label
+            .frame(width: diameter, height: diameter)
+            .foregroundStyle(resolvedForeground)
+            .quranGlassSurface(
+                in: Circle(),
+                tint: tinted ? quranAccent : nil,
+                interactive: true
+            )
+            .scaleEffect(pressScale)
+            .offset(pressState.translation)
+            .brightness(pressState.isPressed ? 0.11 : 0)
+            .shadow(
+                color: .black.opacity(pressState.isPressed ? 0.18 : 0.10),
+                radius: pressState.isPressed ? 16 : 10,
+                y: pressState.isPressed ? 8 : 4
+            )
+            .contentShape(Circle())
+            .gesture(pressDragGesture)
+            .focusable(isEnabled)
+            .focused($isFocused)
+            .onKeyPress(.space) {
+                activate()
+                return .handled
+            }
+            .onKeyPress(.return) {
+                activate()
+                return .handled
+            }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default) {
+                activate()
+            }
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72),
+                value: pressState.isPressed
+            )
+    }
+
+    private var pressDragGesture: some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .updating($pressState) { value, state, _ in
+                guard isEnabled else { return }
+                state.isPressed = true
+                state.translation = value.translation
+            }
+            .onEnded { value in
+                guard isEnabled else { return }
+                if GlassButtonMetrics.isInsideReleaseBounds(
+                    translation: value.translation,
+                    diameter: diameter
+                ) {
+                    configuration.trigger()
+                }
+            }
+    }
+
+    private func activate() {
+        guard isEnabled else { return }
+        configuration.trigger()
     }
 }
 
@@ -129,11 +242,11 @@ struct GlassIconButton: View {
     private var icon: some View {
         if let foreground {
             Image(systemName: symbol)
-                .font(.system(size: size * 0.38, weight: .semibold))
+                .font(.system(size: GlassButtonMetrics.glyphSize(for: size), weight: .semibold))
                 .foregroundStyle(foreground)
         } else {
             Image(systemName: symbol)
-                .font(.system(size: size * 0.38, weight: .semibold))
+                .font(.system(size: GlassButtonMetrics.glyphSize(for: size), weight: .semibold))
         }
     }
 }
