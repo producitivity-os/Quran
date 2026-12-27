@@ -818,6 +818,7 @@
 		4CA5FF9170C173CC03C678C6 /* 306.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 08F714885053F709F30EEDED /* 306.qvp */; };
 		4CDBE1547CCB1885AC694B1A /* 589.words.json in Resources */ = {isa = PBXBuildFile; fileRef = EA90AF88D7137976D0E7FFF7 /* 589.words.json */; };
 		4CF671DFB81DC2ECC3FBE0C3 /* 151.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 54C477C6F9A4872CEC480876 /* 151.qvp */; };
+		4CFC68AC00AD9F126582E653 /* AyahMarkerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4D97F3E7846B2C55D69DE1 /* AyahMarkerView.swift */; };
 		4D0496B38BE31F4DD7508AD5 /* 141.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 9533D58114017EA5568A860B /* 141.words.json */; };
 		4D0D18BAE0AC6E91BA02BD5C /* 249.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 68FB910AE6E6BD71A168D2B1 /* 249.qvp */; };
 		4D329BB9E7C833977456E79E /* 449.words.json in Resources */ = {isa = PBXBuildFile; fileRef = FAE08325A61EC3C1186B7851 /* 449.words.json */; };
@@ -1198,6 +1199,7 @@
 		75BE0AB42D093ED372532C5C /* 537.words.json in Resources */ = {isa = PBXBuildFile; fileRef = E6081995BF272705CC9DCAC6 /* 537.words.json */; };
 		75D393C574FEF1F264299B83 /* 131.qvp in Resources */ = {isa = PBXBuildFile; fileRef = B6A0F0247EC923E1A93431D5 /* 131.qvp */; };
 		75DBA7F36E53E104A9DA1D2B /* 487.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8A304ECF9ED946BE437854CD /* 487.qvp */; };
+		75DBEEA3E7CFDAB5B1554DF5 /* AyahMarkerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C4D97F3E7846B2C55D69DE1 /* AyahMarkerView.swift */; };
 		75EA70E0D8D6A462B38EFFE0 /* 202.words.json in Resources */ = {isa = PBXBuildFile; fileRef = ACEB77FBAE3B2855CA4970C2 /* 202.words.json */; };
 		764A610E18FEAC83A1F91D3B /* 593.qvp in Resources */ = {isa = PBXBuildFile; fileRef = D9855D58686B637D4676F814 /* 593.qvp */; };
 		76639C6A53267C546E3C8D0D /* 425.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 0FA5CC397845F449E1F4C740 /* 425.qvp */; };
@@ -1236,6 +1238,7 @@
 		79144976E7A5BF0AA4021775 /* 116.qvp in Resources */ = {isa = PBXBuildFile; fileRef = E41A5C94FDFD88DCCD313E7F /* 116.qvp */; };
 		793CD66959F5959749C89025 /* 524.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 8C257666A6EDA8067AA849BD /* 524.qvp */; };
 		793CDA7503A932FD60551B41 /* 093.words.json in Resources */ = {isa = PBXBuildFile; fileRef = EBC71C8E37443D3F18204801 /* 093.words.json */; };
+		795F9C8451CA60E1B57339A6 /* AyahMarkerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E5132187A34045A8D6332E /* AyahMarkerStyle.swift */; };
 		79621B4932DE3201FAA6076D /* 569.qvp in Resources */ = {isa = PBXBuildFile; fileRef = C983DB8BC9FA56AC1B403ABA /* 569.qvp */; };
 		797A108171BFA060F9E92A72 /* 579.qvp in Resources */ = {isa = PBXBuildFile; fileRef = F38489869EAFA47DD053352A /* 579.qvp */; };
 		7983D34FD63B36F28DB99E65 /* 459.words.json in Resources */ = {isa = PBXBuildFile; fileRef = C40ECBD9D6DEDC84711A8BDE /* 459.words.json */; };
@@ -2314,6 +2317,7 @@
 		E6E4CC90B31F0F19095DD5DB /* 045.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 0F3D4B3410AC1A9485EC81E5 /* 045.words.json */; };
 		E7145B2C25C79D241DDB4052 /* 169.qvp in Resources */ = {isa = PBXBuildFile; fileRef = BE6E5F6CACD04DC98098B7EC /* 169.qvp */; };
 		E73FE70F5AF64BC0CE9C731E /* 054.words.json in Resources */ = {isa = PBXBuildFile; fileRef = D60A59CD60D040D0E6CB4E11 /* 054.words.json */; };
+		E76A3AE9A191C7978DAF4DFC /* AyahMarkerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E5132187A34045A8D6332E /* AyahMarkerStyle.swift */; };
 		E7787C0FC3D5EF6238566981 /* 328.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 5615E04674976099CABA6549 /* 328.words.json */; };
 		E78324646CC63DC4F01A6924 /* 494.qvp in Resources */ = {isa = PBXBuildFile; fileRef = 43D4BDD3AEAF8C12E77FDA63 /* 494.qvp */; };
 		E791717E3C3C7CDE15AA79B3 /* 015.words.json in Resources */ = {isa = PBXBuildFile; fileRef = 4B278CE934A611360BAA7972 /* 015.words.json */; };
@@ -3304,6 +3308,7 @@
 		8BE7881AAA537CFBFF28EE9A /* 308.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 308.words.json; sourceTree = "<group>"; };
 		8BFB1A94F1E5001CD00E71A1 /* 415.qvp */ = {isa = PBXFileReference; path = 415.qvp; sourceTree = "<group>"; };
 		8C257666A6EDA8067AA849BD /* 524.qvp */ = {isa = PBXFileReference; path = 524.qvp; sourceTree = "<group>"; };
+		8C4D97F3E7846B2C55D69DE1 /* AyahMarkerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahMarkerView.swift; sourceTree = "<group>"; };
 		8C9344E28D18126153D0115D /* 549.qvp */ = {isa = PBXFileReference; path = 549.qvp; sourceTree = "<group>"; };
 		8C943B089A22AA97B8964768 /* 308.qvp */ = {isa = PBXFileReference; path = 308.qvp; sourceTree = "<group>"; };
 		8CDD601B14C137854A501EA7 /* 029.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 029.words.json; sourceTree = "<group>"; };
@@ -3348,6 +3353,7 @@
 		946DC9722D9B2D835E4D9023 /* 517.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 517.words.json; sourceTree = "<group>"; };
 		947209A6EE4496CB49B6F766 /* 543.qvp */ = {isa = PBXFileReference; path = 543.qvp; sourceTree = "<group>"; };
 		949A5A47E7FA0AF188B3B8D2 /* 510.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 510.words.json; sourceTree = "<group>"; };
+		94E5132187A34045A8D6332E /* AyahMarkerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahMarkerStyle.swift; sourceTree = "<group>"; };
 		95008A045E8C5697480494A9 /* 466.qvp */ = {isa = PBXFileReference; path = 466.qvp; sourceTree = "<group>"; };
 		9533D58114017EA5568A860B /* 141.words.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 141.words.json; sourceTree = "<group>"; };
 		955E309E5921F06D1D0ECCB5 /* 465.qvp */ = {isa = PBXFileReference; path = 465.qvp; sourceTree = "<group>"; };
@@ -5175,6 +5181,7 @@
 			isa = PBXGroup;
 			children = (
 				3EDA72B71EDED9190C029B8A /* AyahAudioTrack.swift */,
+				8C4D97F3E7846B2C55D69DE1 /* AyahMarkerView.swift */,
 				58709B4DC0C0ACAAB7ED1D1D /* MacTrackpadPageSwipeMonitor.swift */,
 				E0DDF0F6F652F6F1864C6D11 /* QuranPageSlider.swift */,
 				7E3FCDB6D6B0A3742B737857 /* QuranReaderBottomBar.swift */,
@@ -5393,6 +5400,7 @@
 		F28CCE3D1FC747A684B4C4E3 /* DesignSystem */ = {
 			isa = PBXGroup;
 			children = (
+				94E5132187A34045A8D6332E /* AyahMarkerStyle.swift */,
 				BD53435307CC682D78E2143C /* GlassComponents.swift */,
 				7B34F0B58F244C3D096655FF /* QuranTheme.swift */,
 			);
@@ -8047,6 +8055,8 @@
 			files = (
 				41D67BF36EBE37EF8A7CA558 /* AyahActionView.swift in Sources */,
 				CA62A23352D08331DF815F2F /* AyahAudioTrack.swift in Sources */,
+				795F9C8451CA60E1B57339A6 /* AyahMarkerStyle.swift in Sources */,
+				75DBEEA3E7CFDAB5B1554DF5 /* AyahMarkerView.swift in Sources */,
 				71E231DBB3A5583330917DB8 /* CreditsView.swift in Sources */,
 				F9776EF6BD86306CD4D5E5AA /* GlassComponents.swift in Sources */,
 				B25938655EE23F99EA8CAF71 /* MacTrackpadPageSwipeMonitor.swift in Sources */,
@@ -8117,6 +8127,8 @@
 			files = (
 				E32480E0E2839D631C41F3E8 /* AyahActionView.swift in Sources */,
 				C049F2416767B35E166B1403 /* AyahAudioTrack.swift in Sources */,
+				E76A3AE9A191C7978DAF4DFC /* AyahMarkerStyle.swift in Sources */,
+				4CFC68AC00AD9F126582E653 /* AyahMarkerView.swift in Sources */,
 				A7FC6C2286FFB779C64F97BE /* CreditsView.swift in Sources */,
 				8223A04DB96128F110538377 /* GlassComponents.swift in Sources */,
 				369F280DEFD5B1D6EB6377C9 /* MacTrackpadPageSwipeMonitor.swift in Sources */,

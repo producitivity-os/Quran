@@ -34,6 +34,8 @@ This document maps the main views, components, pages, models, services, and util
 | `QuranRecitationBar` | `Sources/Shared/Features/Reader/Components/QuranRecitationBar.swift` | Persistent recitation player bar with play/pause and reciter name |
 | `ReciterSelectionView` | `Sources/Shared/Features/Reader/Components/ReciterSelectionView.swift` | Reciter selection sheet opened from the recitation bar |
 | `QuranPageSlider` | `Sources/Shared/Features/Reader/Components/QuranPageSlider.swift` | Glass page-number drag scrubber with live destination preview |
+| `AyahMarkersOverlay` / `AyahMarkerView` | `Sources/Shared/Features/Reader/Components/AyahMarkerView.swift` | App-owned end-of-ayah markers overlaid on the page canvas |
+| `QuranAyahMarkerStyle` | `Sources/Shared/DesignSystem/AyahMarkerStyle.swift` | Central marker size, opacity, ring and numeral style |
 | `ReaderPlaybackDock` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Recording/correction playback dock wrapper |
 | `IdleControls` | `Sources/Shared/Features/Reader/Components/ReaderPlaybackDock.swift` | Idle-state microphone control inside the playback dock |
 | `ReaderRecordingControls` components | `Sources/Shared/Features/Reader/Components/ReaderRecordingControls.swift` | `RecorderCard`, `RecordingDecisionControls`, `WaveformView` |

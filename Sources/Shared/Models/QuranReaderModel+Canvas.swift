@@ -11,6 +11,7 @@ import UIKit
 extension QuranReaderModel {
     func configure(_ page: QvpPage) {
         applyTheme(to: page)
+        hideEngineAyahMarks(on: page)
         pageController.paperColor = paperColor
         configureCanvas(pageController)
         updateSelectionGestureAvailability()
@@ -58,6 +59,18 @@ extension QuranReaderModel {
             headers: inkColor,
             transitionMs: 0
         ))
+    }
+
+    /// Hide the engine-rendered ayah medallion so the app-owned `AyahMarkersOverlay` draws it.
+    /// PathKind raw values: 2 = AyahNumber, 3 = AyahMarkOrnament (QvpKit `Selector.kind`).
+    func hideEngineAyahMarks(on page: QvpPage) {
+        page.hide(.kind(2))
+        page.hide(.kind(3))
+    }
+
+    func selectAyahFromMarker(surah: Int, ayah: Int) {
+        guard let page = currentPage, surah > 0, ayah > 0 else { return }
+        selectAyah(AyahReference(surah: surah, ayah: ayah), on: page, presentActions: true)
     }
 
     func updateSelectionGestureAvailability() {
